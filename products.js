@@ -22,7 +22,7 @@ const PRODUCTS = [
   { name: "Fursuit strap", cat: "Fursuit", price: 13000, weight: "25.07 g", time: "1:57", img: ["16"] },
   { name: "Fursuit hinge V", cat: "Fursuit", price: 14000, weight: "31.86 g", time: "1:50", img: ["38"] },
   { name: "Feet paw con garras extraíbles", cat: "Fursuit", price: 260000, weight: "897.64 g", time: "25:48", img: ["25"] },
-  { name: "Fursuit head terminado", cat: "Fursuit", price: null, img: ["31", "32"] },
+  { name: "Aretes para fursuit head", cat: "Accesorios", price: null, img: ["31", "32"] },
   { name: "Llaveros (espirales)", cat: "Llaveros", price: 6000, img: ["13"] },
   { name: "Llaveros (gatitos)", cat: "Llaveros", price: 6000, img: ["14"] },
   { name: "Llaveros (patitas)", cat: "Llaveros", price: 6000, img: ["15"] },
