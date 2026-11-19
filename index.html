@@ -3,18 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Página de prueba</title>
+  <title>Wild Inscription · Impresiones 3D</title>
+  <meta name="description" content="Catálogo de impresiones 3D de Wild Inscription: cosplay, fursuit, katanas, llaveros y más. Haz tu pedido en línea.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>¡Hola, mundo!</h1>
-    <p>Esta es una página web de prueba.</p>
+  <header class="nav">
+    <a class="brand" href="#inicio">Wild <span>Inscription</span></a>
+    <nav>
+      <a href="#galeria">Galería</a>
+      <a href="#pedido">Pedidos <b id="cartCount" hidden>0</b></a>
+      <a href="#contacto">Contacto</a>
+    </nav>
   </header>
+
+  <section id="inicio" class="hero">
+    <p class="eyebrow">Impresión 3D hecha a mano</p>
+    <h1>Wild <span>Inscription</span></h1>
+    <p class="lead">Props de cosplay, piezas de fursuit, katanas, llaveros y diseños personalizados. Mira la galería y haz tu pedido.</p>
+    <div class="cta">
+      <a class="btn" href="#galeria">Ver galería</a>
+      <a class="btn ghost" href="#pedido">Hacer un pedido</a>
+    </div>
+  </section>
+
   <main>
-    <button id="btn">Haz clic aquí</button>
-    <p id="mensaje"></p>
+    <section id="galeria">
+      <h2>Galería</h2>
+      <div id="filters" class="filters" role="group" aria-label="Filtrar por categoría"></div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="pedido">
+      <h2>Haz tu pedido</h2>
+      <p class="muted">Agrega piezas desde la galería o describe lo que necesitas. Te confirmo precio y tiempo de entrega.</p>
+      <div class="order">
+        <div class="cart">
+          <h3>Tu pedido</h3>
+          <ul id="cartList"></ul>
+          <p id="cartEmpty" class="muted">Aún no has agregado productos.</p>
+          <p class="total">Total estimado: <strong id="cartTotal">$0</strong></p>
+          <p class="muted small">Los productos “consultar precio” no se incluyen en el total.</p>
+        </div>
+        <form id="orderForm" novalidate>
+          <label>Nombre
+            <input name="nombre" required autocomplete="name">
+          </label>
+          <label>WhatsApp o correo
+            <input name="contacto" required autocomplete="email">
+          </label>
+          <label>Detalles (colores, tamaño, diseño personalizado…)
+            <textarea name="detalles" rows="5"></textarea>
+          </label>
+          <p id="formMsg" class="msg" role="alert"></p>
+          <div class="cta">
+            <button class="btn" type="submit" data-via="whatsapp">Enviar por WhatsApp</button>
+            <button class="btn ghost" type="submit" data-via="email">Enviar por correo</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="contacto">
+      <h2>Contacto</h2>
+      <div class="contact" id="contactBox"></div>
+    </section>
   </main>
+
+  <footer>© <span id="year"></span> Wild Inscription · Sitio de prueba</footer>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lb-close" aria-label="Cerrar">×</button>
+    <button class="lb-nav prev" aria-label="Anterior">‹</button>
+    <img alt="">
+    <button class="lb-nav next" aria-label="Siguiente">›</button>
+    <p class="lb-cap"></p>
+  </div>
+
+  <script src="products.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
