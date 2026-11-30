@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Wild Inscription · Impresiones 3D</title>
   <meta name="description" content="Catálogo de impresiones 3D de Wild Inscription: cosplay, fursuit, katanas, llaveros y más. Haz tu pedido en línea.">
   <link rel="stylesheet" href="style.css">
@@ -43,18 +45,19 @@
           <ul id="cartList"></ul>
           <p id="cartEmpty" class="muted">Aún no has agregado productos.</p>
           <p class="total">Total estimado: <strong id="cartTotal">$0</strong></p>
-          <p class="muted small">Los productos “consultar precio” no se incluyen en el total.</p>
+          <p class="muted small">Precio referencial: el valor final se confirma contigo antes de producir. Los productos “consultar precio” no suman al total.</p>
         </div>
         <form id="orderForm" novalidate>
           <label>Nombre
-            <input name="nombre" required autocomplete="name">
+            <input name="nombre" required autocomplete="name" maxlength="60" minlength="2">
           </label>
           <label>WhatsApp o correo
-            <input name="contacto" required autocomplete="email">
+            <input name="contacto" required autocomplete="email" maxlength="254">
           </label>
           <label>Detalles (colores, tamaño, diseño personalizado…)
-            <textarea name="detalles" rows="5"></textarea>
+            <textarea name="detalles" rows="5" maxlength="1000"></textarea>
           </label>
+          <div class="hp" aria-hidden="true"><label>No llenar este campo<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <p id="formMsg" class="msg" role="alert"></p>
           <div class="cta">
             <button class="btn" type="submit" data-via="whatsapp">Enviar por WhatsApp</button>

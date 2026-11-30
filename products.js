@@ -1,7 +1,7 @@
 // Catálogo de Wild Inscription. Edita este archivo para agregar o cambiar productos.
 // price: número en pesos (COP) o null => "Consultar precio"
 // img: lista de fotos en /img (la primera es la portada)
-const PRODUCTS = [
+const RAW_PRODUCTS = [
   { name: "Pistola para cosplay", cat: "Cosplay", price: 68000, weight: "216.01 g", time: "9:30", img: ["01"] },
   { name: "Pistola Desert Eagle", cat: "Cosplay", price: 68000, weight: "216.01 g", time: "9:30", img: ["22", "23"] },
   { name: "Pistola Resident Evil Requiem", cat: "Cosplay", price: 140000, weight: "372.55 g", time: "19:24", img: ["44"] },
@@ -44,3 +44,11 @@ const PRODUCTS = [
   { name: "Posavasos", cat: "Hogar y escritorio", price: 10000, weight: "23.04 g", time: "1:18", img: ["45"] },
   { name: "Arte personalizado", cat: "Hogar y escritorio", price: null, img: ["26"] },
 ];
+
+// Catálogo inmutable: cada producto recibe un id estable y el objeto se congela
+// para que ningún script pueda cambiar precios en tiempo de ejecución.
+const PRODUCTS = Object.freeze(
+  RAW_PRODUCTS.map((p, i) =>
+    Object.freeze({ ...p, id: "p" + String(i + 1).padStart(2, "0"), img: Object.freeze([...p.img]) })
+  )
+);
