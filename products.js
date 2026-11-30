@@ -1,6 +1,7 @@
-// Catálogo de Wild Inscription. Edita este archivo para agregar o cambiar productos.
-// price: número en pesos (COP) o null => "Consultar precio"
-// img: lista de fotos en /img (la primera es la portada)
+// Wild Inscription catalog. Edit this file to add or change products.
+// price: amount in Colombian pesos (COP), or null => "Consultar precio"
+// img: list of photos in /img (the first one is the cover)
+// ids come from array position: add new products at the end.
 const RAW_PRODUCTS = [
   { name: "Pistola para cosplay", cat: "Cosplay", price: 68000, weight: "216.01 g", time: "9:30", img: ["01"] },
   { name: "Pistola Desert Eagle", cat: "Cosplay", price: 68000, weight: "216.01 g", time: "9:30", img: ["22", "23"] },
@@ -45,8 +46,8 @@ const RAW_PRODUCTS = [
   { name: "Arte personalizado", cat: "Hogar y escritorio", price: null, img: ["26"] },
 ];
 
-// Catálogo inmutable: cada producto recibe un id estable y el objeto se congela
-// para que ningún script pueda cambiar precios en tiempo de ejecución.
+// Immutable catalog: each product gets an id and is frozen so that
+// no script can change prices at runtime.
 const PRODUCTS = Object.freeze(
   RAW_PRODUCTS.map((p, i) =>
     Object.freeze({ ...p, id: "p" + String(i + 1).padStart(2, "0"), img: Object.freeze([...p.img]) })

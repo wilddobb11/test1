@@ -1,16 +1,16 @@
-// ====== CONFIGURACIÓN: cambia estos datos por los tuyos ======
+// ====== CONFIGURATION: replace these values with your own ======
 const CONFIG = Object.freeze({
-  whatsapp: "573000000000",          // número con código de país, sin + ni espacios
+  whatsapp: "573000000000",          // number with country code, no + or spaces
   email: "contacto@wildinscription.com",
-  instagram: "wildinscription",      // usuario sin @
+  instagram: "wildinscription",      // username without @
   ciudad: "Tu ciudad, País",
 });
-// =============================================================
+// ===============================================================
 
 (() => {
   "use strict";
 
-  // Anti-clickjacking (complemento al CSP, que por meta no admite frame-ancestors)
+  // Anti-clickjacking (complements the CSP, since a meta CSP cannot set frame-ancestors)
   if (window.top !== window.self) {
     try { window.top.location = window.self.location; } catch (_) { document.documentElement.hidden = true; }
   }
@@ -20,7 +20,7 @@ const CONFIG = Object.freeze({
   const MAX_QTY = 50;
   const COOLDOWN_MS = 30000;
 
-  // Construye elementos SIN innerHTML: todo texto entra como textContent (anti-XSS).
+  // Builds elements WITHOUT innerHTML: all text goes in as textContent (anti-XSS).
   function el(tag, props = {}, ...kids) {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -33,14 +33,14 @@ const CONFIG = Object.freeze({
     return n;
   }
 
-  // El carrito guarda SOLO id -> cantidad. Los precios se leen siempre del catálogo congelado.
+  // The cart stores ONLY id -> quantity. Prices are always read from the frozen catalog.
   const byId = new Map(PRODUCTS.map((p) => [p.id, p]));
   const cart = new Map();
 
-  // ---------- Validaciones ----------
+  // ---------- Validation ----------
   const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
   const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{1,59}$/u;
-  // Quita caracteres de control (evita inyección de saltos de línea en cabeceras de correo)
+  // Strips control characters (prevents newline injection into email headers)
   const clean = (s) => s.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
 
   function validEmail(v) {
@@ -62,7 +62,7 @@ const CONFIG = Object.freeze({
     return { nombre, contacto, detalles };
   }
 
-  // ---------- Galería ----------
+  // ---------- Gallery ----------
   const cats = ["Todos", ...new Set(PRODUCTS.map((p) => p.cat))];
   let activeCat = "Todos";
 
@@ -118,9 +118,9 @@ const CONFIG = Object.freeze({
     if (e.key === "ArrowRight") step(1);
   });
 
-  // ---------- Pedido ----------
+  // ---------- Order ----------
   function changeQty(id, d) {
-    if (!byId.has(id)) return;                       // ignora ids que no existen en el catálogo
+    if (!byId.has(id)) return;                       // ignore ids that are not in the catalog
     const q = Math.min(MAX_QTY, (cart.get(id) || 0) + d);
     q > 0 ? cart.set(id, q) : cart.delete(id);
     renderCart();
@@ -156,7 +156,7 @@ const CONFIG = Object.freeze({
     if (cart.size) {
       lines.push("", "Productos:");
       cart.forEach((q, id) => lines.push(`- ${q} x ${byId.get(id).name}`));
-      // El total se recalcula desde el catálogo congelado, nunca desde el DOM.
+      // The total is recomputed from the frozen catalog, never from the DOM.
       lines.push(`Total estimado: ${fmt(cartTotal())} (sujeto a confirmación)`);
     }
     if (v.detalles) lines.push("", "Detalles:", v.detalles);
@@ -169,7 +169,7 @@ const CONFIG = Object.freeze({
   $("#orderForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = e.target, msg = $("#formMsg");
-    if (f.website.value) return;                                  // honeypot: los bots lo rellenan
+    if (f.website.value) return;                                  // honeypot: bots fill it in
     const wait = COOLDOWN_MS - (Date.now() - lastSent);
     if (wait > 0) { msg.textContent = `Espera ${Math.ceil(wait / 1000)} s antes de enviar otro pedido.`; return; }
     const v = validateForm(f);
@@ -183,7 +183,7 @@ const CONFIG = Object.freeze({
     window.open(url, "_blank", "noopener,noreferrer");
   });
 
-  // ---------- Contacto ----------
+  // ---------- Contact ----------
   const box = $("#contactBox");
   const link = (href, label, value, ext) => el("a", { href, ...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {}) },
     el("small", { text: label }), el("span", { text: value }));
