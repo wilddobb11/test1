@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wilddobb11.github.io/test1/sitemap.xml

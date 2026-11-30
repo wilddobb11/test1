@@ -87,3 +87,7 @@ footer { text-align: center; color: var(--muted); padding: 2rem 1rem; border-top
 
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 input:user-invalid, textarea:user-invalid { border-color: #f87171; }
+
+.brand { display: inline-flex; align-items: center; gap: .5rem; }
+.brand img { height: 32px; width: auto; }
+.hero-logo { height: 130px; width: auto; margin-bottom: 1rem; }
