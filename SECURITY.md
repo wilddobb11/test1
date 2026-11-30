@@ -1,21 +1,24 @@
-# Seguridad de Wild Inscription
+# Wild Inscription security
 
-## Qué protege el sitio
-- **Catálogo inmutable:** `products.js` congela los productos (`Object.freeze`). El carrito guarda solo `id → cantidad`; el total se recalcula siempre desde el catálogo, nunca desde lo que muestre la pantalla.
-- **Validación de entradas:** nombre (solo letras), correo (formato estricto, sin saltos de línea ni puntos dobles) o teléfono (7–15 dígitos), límites de longitud y cantidad máxima por producto (50).
-- **Anti-XSS:** todo el contenido se inserta con `textContent`, sin `innerHTML`.
-- **CSP:** solo se ejecutan scripts y estilos del propio sitio; no hay conexiones externas ni formularios que envíen datos a terceros.
-- **Anti-spam:** campo trampa (honeypot) y espera de 30 s entre pedidos.
-- **Enlaces externos:** `noopener noreferrer`; sin cabecera Referer.
+## What the site protects
+- **Immutable catalog:** `products.js` freezes the products (`Object.freeze`). The cart stores only `id → quantity`, and the total is always recomputed from the catalog, never from what the page displays.
+- **Input validation:**
+  - name: letters only;
+  - contact: an email in a strict format (no line breaks or double dots) or a phone number with 7–15 digits;
+  - length limits on fields, and a maximum quantity of 50 per product.
+- **Anti-XSS:** all content is inserted with `textContent`, never `innerHTML`.
+- **CSP:** only the site's own scripts and styles run. There are no external connections and no forms that send data to third parties.
+- **Anti-spam:** a honeypot field and a 30-second wait between orders.
+- **External links:** `noopener noreferrer`, and no Referer header is sent.
 
-## Límite importante
-Es un sitio estático: el navegador del cliente puede modificarse desde sus herramientas de desarrollador. Por eso **el precio mostrado es referencial y debe confirmarse antes de producir o cobrar**. Verificar los precios del lado del servidor exigiría un backend (por ejemplo, una función serverless con su propio catálogo).
+## Important limitation
+This is a static site, so a customer can modify the page in their browser's developer tools. For that reason, **the displayed price is only a reference and must be confirmed before producing or charging**. Verifying prices server-side would require a backend, for example a serverless function with its own catalog.
 
-## Protección del repositorio (se configura en GitHub)
-1. Activar autenticación en dos pasos en la cuenta.
-2. Settings → Branches → regla para `main`: exigir pull request, bloquear force-push y borrado.
-3. Settings → Code security: activar alertas de secretos y Dependabot.
-4. No guardar claves ni tokens en el repositorio (es público).
+## Repository protection (configured on GitHub)
+1. Enable two-factor authentication on the account.
+2. Settings → Branches → add a rule for `main`: require pull requests, and block force-pushes and deletion.
+3. Settings → Code security: enable secret scanning alerts and Dependabot.
+4. Do not store keys or tokens in the repository (it is public).
 
-## Pruebas
-`node tests/catalogo.test.js` verifica que el catálogo esté congelado, sin duplicados, con precios enteros y con todas sus fotos.
+## Tests
+`node tests/catalogo.test.js` checks that the catalog is frozen and free of duplicates, that prices are integers, and that every photo exists.
