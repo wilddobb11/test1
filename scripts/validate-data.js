@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CATEGORIES, slugify } from "../js/catalog.js";
+import { CATEGORIES, normalizeImagePath, slugify } from "../js/catalog.js";
 import { NETWORKS } from "../js/social.js";
 
 const NAME_MAX_LENGTH = 80;
@@ -75,10 +75,12 @@ function validateImages(prefix, images, fileExists) {
   }
   const messages = [];
   for (const image of images) {
-    if (typeof image !== "string" || !IMAGE_PATH_PATTERN.test(image)) {
+    // The CMS may write a leading slash; the site uses relative paths.
+    const path = typeof image === "string" ? normalizeImagePath(image) : image;
+    if (typeof path !== "string" || !IMAGE_PATH_PATTERN.test(path)) {
       messages.push(`${prefix} ruta de foto no válida "${image}" (usa img/... .jpg, .png o .webp)`);
-    } else if (!fileExists(image)) {
-      messages.push(`${prefix} falta la foto ${image}`);
+    } else if (!fileExists(path)) {
+      messages.push(`${prefix} falta la foto ${path}`);
     }
   }
   return messages;

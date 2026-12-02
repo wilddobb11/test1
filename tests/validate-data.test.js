@@ -116,3 +116,23 @@ test("pages config lists every category and network", { skip: !existsSync(".page
     assert.ok(pagesConfig.includes(network.id), `missing network ${network.id}`);
   }
 });
+
+test("accepts a leading slash on image paths written by the CMS", () => {
+  const present = new Set(["img/katana-morada-1.jpg"]);
+  const messages = run(
+    [makeProduct({ images: ["/img/katana-morada-1.jpg"] })],
+    VALID_SETTINGS,
+    (relativePath) => present.has(relativePath),
+  );
+  assert.deepEqual(messages, []);
+});
+
+test("accepts uppercase image extensions from phone cameras", () => {
+  const present = new Set(["img/foto.JPG"]);
+  const messages = run(
+    [makeProduct({ images: ["img/foto.JPG"] })],
+    VALID_SETTINGS,
+    (relativePath) => present.has(relativePath),
+  );
+  assert.deepEqual(messages, []);
+});

@@ -3,7 +3,7 @@
 # Auto-orients, strips metadata and downsizes (long side <= 1600 px) only the photos that need it,
 # so running it twice changes nothing the second time.
 set -euo pipefail
-shopt -s nullglob
+shopt -s nullglob nocaseglob
 
 dir="${1:-img}"
 cleaned=0

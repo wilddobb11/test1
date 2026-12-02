@@ -1,0 +1,90 @@
+media:
+  input: img
+  output: img
+  extensions: [jpg, jpeg, png, webp]
+  rename: safe
+
+settings:
+  content:
+    merge: true
+  commit:
+    templates:
+      update: "Update {path} (Pages CMS)"
+
+content:
+  - name: productos
+    label: Productos
+    type: file
+    path: data/products.json
+    format: json
+    list: true
+    fields:
+      - name: name
+        label: Nombre
+        type: string
+        required: true
+      - name: category
+        label: Categoría
+        type: select
+        options:
+          values:
+            - Cosplay
+            - Katanas y espadas
+            - Fursuit
+            - Accesorios
+            - Llaveros
+            - Figuras
+            - Hogar y escritorio
+      - name: price
+        label: Precio (COP, vacío = consultar)
+        type: number
+      - name: weight
+        label: Peso
+        type: string
+      - name: time
+        label: Tiempo de impresión
+        type: string
+      - name: images
+        label: Fotos
+        type: image
+        required: true
+        options:
+          multiple: { max: 8 }
+      - name: visible
+        label: Visible en la tienda
+        type: boolean
+        default: true
+
+  - name: contacto
+    label: Contacto y redes
+    type: file
+    path: data/settings.json
+    format: json
+    fields:
+      - name: whatsapp
+        label: WhatsApp (con código de país, solo números)
+        type: string
+      - name: email
+        label: Correo
+        type: string
+      - name: city
+        label: Ciudad
+        type: string
+      - name: socials
+        label: Redes sociales
+        type: object
+        list: true
+        fields:
+          - name: network
+            label: Red
+            type: select
+            options:
+              values:
+                - { value: instagram, label: Instagram }
+                - { value: tiktok, label: TikTok }
+                - { value: facebook, label: Facebook }
+                - { value: youtube, label: YouTube }
+                - { value: x, label: X }
+          - name: handle
+            label: Usuario (sin @)
+            type: string
