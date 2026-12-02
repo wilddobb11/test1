@@ -1,6 +1,6 @@
-# Catalog editing without code: design
+# Catalog editing without code, and WhatsApp checkout: design
 
-Date: 2026-11-30
+Date: 2026-11-30 (updated 2026-12-01)
 Status: owner answered the open questions and approved the builder's calls; awaiting final sign-off
 
 ## Intent
@@ -9,11 +9,23 @@ The Wild Inscription site (static HTML/CSS/JS on GitHub Pages, repo `wilddobb11/
 
 The owner expects the catalog and site updates to be done by **another person who does not know how to program**. The catalog changes often. That person needs to add, edit, hide and remove products and their photos, and fix the contact data, through forms. They must never touch code, and a mistake on their part must not take the site down.
 
+The owner described the customer side as follows. A customer should be able to:
+
+- browse the site and explore the many pieces that have been made;
+- add any piece they like to a cart;
+- press "buy" and land in a chat with the owner;
+- see the owner's social networks, such as Instagram.
+
+Prices and custom quotes are settled in that chat.
+
 ## Goals
+
+- A customer can go from the gallery, through a cart, to a WhatsApp chat with the owner. The chat opens with the order already written, so the customer only has to press send.
+- The owner's social networks are visible from anywhere on the page.
 
 - A non-programmer can, from a browser and without a GitHub account:
   - add, edit, reorder, hide and delete products, including uploading photos;
-  - edit the contact data (WhatsApp, email, Instagram, city).
+  - edit the contact data (WhatsApp, email, city) and the list of social networks.
 - Each save reaches the live site automatically within a few minutes.
 - A save that would produce a broken catalog is never published. The live site stays on the last good version, and the owner is notified.
 - Photos taken on a phone can be uploaded without editing them first. Location and other metadata never end up in the public repo, and stored photos are web-sized, so the repo does not balloon.
@@ -26,8 +38,9 @@ The owner expects the catalog and site updates to be done by **another person wh
 - Rendering products into the HTML for SEO or social previews.
 - Migrating to the custom domain.
 - Branch protection and collaborator setup beyond what this feature needs.
-- A price-quote calculator.
-- Changing what customers see: the current fields, including weight and print time, keep rendering as they do now.
+- A price-quote calculator. Quotes happen in the WhatsApp chat.
+- Ordering by email or any channel other than WhatsApp.
+- Changing how products are displayed: the current card fields, including weight and print time, keep rendering as they do now. Only the order section and the social links change.
 
 ## Anti-goals (failure even if it technically works)
 
@@ -57,12 +70,23 @@ Editing `products.js` directly in GitHub's web editor was dismissed early: it is
 - Categories come from a fixed list in the editor, so they cannot be misspelled. Adding a new category is a config change made by whoever administers the repo.
 - Each save publishes after an automatic check. There is no human review step.
 - Existing photos are renamed to descriptive names. New uploads are named automatically and limited to JPG, PNG and WebP.
+- **WhatsApp-only checkout (owner picked this over keeping email, or keeping the current form):**
+  - The order section becomes the cart, an optional notes field, and one button, "Comprar por WhatsApp".
+  - The name and contact fields and the email option are removed. WhatsApp already identifies the customer, and email links fail silently on computers without a mail client.
+  - The button opens `wa.me` with the order pre-written: each line as quantity × name (price, or "a cotizar"), the estimated total plus "+ piezas a cotizar" when any apply, and the notes.
+  - Pieces without a price can be added to the cart and are listed as "a cotizar".
+  - Email stays only as a contact detail.
+- **Social networks** appear in the header and the footer as well as the contact section. The editor maintains them as a list.
 
 ### Builder's calls (made by Claude, approved by the owner)
 
 - **Data files:**
   - `data/products.json`: a top-level array, edited as a Pages CMS `type: file` with `list: true`.
-  - `data/settings.json`: an object holding the contact fields.
+  - `data/settings.json`: an object holding:
+    - `whatsapp`: digits with country code;
+    - `email`;
+    - `city`;
+    - `socials`: a list of { `network`: select (Instagram, TikTok, Facebook, YouTube, X), `handle` }. The site builds each profile URL from the network and the handle.
 
   `products.js` and the `CONFIG` block are removed.
 - **Product fields:**
@@ -97,10 +121,21 @@ Editing `products.js` directly in GitHub's web editor was dismissed early: it is
   - prices are a positive integer or empty;
   - every referenced image exists;
   - names and slugs are unique;
-  - the contact fields are well formed (WhatsApp digits only, valid email, Instagram handle without `@`).
+  - the contact fields are well formed: WhatsApp digits only, a valid email, and social handles without `@`, spaces or a full URL.
 - **Image paths:** product images are stored in `img/`. GitHub Pages serves the site under `/test1/` today, so paths written into the JSON must work under a sub-path, which means no leading `/`. If Pages CMS insists on writing a leading slash, `script.js` normalizes it.
 - **Editor language:** the Pages CMS labels and a one-page editor guide (`docs/editor-guide.md`) are in Spanish. This content is for a Spanish-speaking non-programmer, so it falls under the project's customer-facing-Spanish exception.
-- **Simplification:** the honeypot and 30-second cooldown are removed while `script.js` is being reworked. The form sends nothing to a server, so they protect nothing, and the cooldown currently locks users out when a popup blocker stops WhatsApp from opening. SECURITY.md and the security-invariants section of CLAUDE.md (which currently call both deliberate) are updated to match.
+- **Simplification:** with WhatsApp-only checkout, the order form, its name/email/phone validation, the honeypot and the 30-second cooldown are all removed. The page sends nothing to a server, so they protected nothing, and the cooldown locked users out when a popup blocker stopped WhatsApp from opening. These stay:
+  - stripping control characters from the notes, plus a length limit;
+  - `MAX_QTY`;
+  - building the DOM without `innerHTML`;
+  - recomputing totals from the catalog.
+
+  SECURITY.md and the security-invariants section of CLAUDE.md are updated to match.
+- **Social icons:** local SVG files in `assets/`, so the CSP stays `'self'`-only.
+- **Small fixes from the code review, done while reworking `script.js`:**
+  - lightbox focus handling (focus moves in on open, returns on close, Escape works);
+  - removing the outdated `vista-*.png` screenshots from the published site;
+  - deduplicating the CSS rules.
 - **Upload formats:** JPG, PNG and WebP only. Uploading from the phone's browser converts iPhone HEIC photos to JPEG automatically. The editor guide tells anyone uploading from a computer to export photos as JPG first. No HEIC support in the build.
 
 ## Constraints
@@ -263,7 +298,30 @@ Claude's answer, in short:
 **Claude: "What role do you want AI to have in this project from now on?"**
 Owner: the AI should code the complete site, ready for use, and ask whatever questions and make whatever requests are needed.
 
-### 7. Still open
+### 7. What the site is for, and checkout (2026-12-01)
 
-- The landing-page question from section 2.
+**Claude (repeating the open question from section 2): "When someone lands on the page, what would you most like them to do?"**
+Owner:
+
+- a customer should be able to view the page, explore the many pieces that have been made, add anything they like to a kind of cart, and, on pressing "buy", be sent to a chat with the owner;
+- they should also see the owner's social networks, such as Instagram;
+- the person who runs the site needs easy control of it when updating and adding to the catalog.
+
+**Claude's playback and proposal:**
+
+- **Mostly kept:** the current site already does most of this. The gallery and cart stay, and pieces without a price enter the cart as "a cotizar". Quotes happen in the chat, so no separate quote tool is needed.
+- **Social networks:** shown in the header and footer too, editable as a list in the editor.
+- **"Buy":** should open WhatsApp directly with the order written out, without asking for name and contact first.
+
+**Owner: "Explain that last part. What do you suggest?"**
+Claude explained that, today, the customer must type a name and a WhatsApp number or email, then choose WhatsApp or email. That is redundant in a WhatsApp chat, each field is a chance to abandon, and email links fail silently without a mail client. Claude offered three options and recommended A:
+
+- A. WhatsApp only;
+- B. WhatsApp plus a small email link;
+- C. keep the current form.
+
+**Owner:** option A, WhatsApp only.
+
+### 8. Still open
+
 - Final sign-off of this document before the build plan is written.
