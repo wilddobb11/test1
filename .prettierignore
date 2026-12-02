@@ -4,8 +4,6 @@ package-lock.json
 docs/superpowers/
 .superpowers/
 script.js
-products.js
 style.css
 index.html
-tests/catalogo.test.cjs
 *.md

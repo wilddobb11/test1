@@ -13,7 +13,7 @@
     "typecheck": "tsc -p jsconfig.json",
     "validate": "node scripts/validate-data.js",
     "build": "node scripts/build-site.js",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run validate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
