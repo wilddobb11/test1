@@ -431,14 +431,5 @@
       "img/imagen-2026-12-01-212644344.png"
     ],
     "visible": true
-  },
-  {
-    "name": "Lampara blanca",
-    "category": "Hogar y escritorio",
-    "price": 15000,
-    "images": [
-      "img/imagen-2026-12-01-214706846.png"
-    ],
-    "visible": true
   }
 ]
