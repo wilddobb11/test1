@@ -242,7 +242,28 @@ Owner: only sold-out pieces.
 **Do you approve Claude's calls?** These include removing the honeypot and cooldown (and updating SECURITY.md and CLAUDE.md to match), slug ids, deploying with GitHub Actions, and allowing `connect-src 'self'` in the CSP.
 Owner: approved.
 
-### 6. Still open
+### 6. The role of AI in the project (2026-12-01)
+
+**Owner: "What do you think of my use of AI in this project?"**
+
+Claude's answer, in short:
+
+- **Strengths:**
+  - the site was built by Claude in the cloud and continued locally with Claude Code;
+  - project context sits in the right places (the checked-in CLAUDE.md, the global language rule, memory);
+  - changes now go through branches and pull requests;
+  - design is discussed before building.
+- **Concerns:**
+  - AI output went in largely unreviewed. The "anti-spam" protections protect nothing, and catalog content errors (a shared photo, test pieces) shipped.
+  - Commits made from the owner's machine expose a personal email in a public repo.
+  - With auto mode on and `main` unprotected, AI can publish straight to the live site.
+  - The cloud sessions do not see the local-only language rule or memory.
+  - The full design process is heavy for small changes.
+
+**Claude: "What role do you want AI to have in this project from now on?"**
+Owner: the AI should code the complete site, ready for use, and ask whatever questions and make whatever requests are needed.
+
+### 7. Still open
 
 - The landing-page question from section 2.
 - Final sign-off of this document before the build plan is written.
