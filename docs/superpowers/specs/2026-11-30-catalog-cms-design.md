@@ -491,3 +491,28 @@ Claude explained that a dev-only `package.json` keeps the published site depende
 ### 10. Sign-off of the code-quality section (2026-12-01)
 
 Owner: yes to the section, the repo name `wild-inscription` and the license (MIT for code; photos, logo and brand reserved).
+
+### 11. Execution and go-live (2026-12-01)
+
+**Owner: execute the plan with subagents.** Claude built the nine tasks with a review after each one and a final whole-branch review, then opened PR #3.
+
+**Before the PR, Claude asked about commit e-mail, contact data and the Pages source.**
+
+- **Owner:** keep placeholder contact data for now; the owner will replace it later.
+- **Owner: "What changes when moving GitHub Pages to Actions?"** Claude: the workflow publishes only the built `_site/` after the checks pass, so tooling files stop being public and a failed run keeps the last good version online. The URL and cost stay the same.
+- **Owner:** rewrite the unpushed commits to the GitHub noreply e-mail, and switch Pages to GitHub Actions.
+
+**Owner merged PR #3.** The first Actions deploy succeeded; tooling files return 404 on the live site.
+
+**Owner: "Is there any extra cost for Pages CMS?"** Claude checked the official site: the hosted free plan has no time limit and covers everything this site uses (editing, Git media, e-mail-invited editors). Pro (per repository) only adds granular roles, cloud storage and larger API/AI allowances. The core is MIT-licensed and self-hostable.
+
+**Live tests run by the owner in Pages CMS:**
+
+- **Price edit:** published. "Pistola para cosplay" and "Pistola Desert Eagle" went to $70.000 (the owner confirmed both were intended).
+- **Hide product:** "Pistola de dardos (prototipo)" disappeared from the live catalog.
+- **New product with photo:** "Lampara blanca" published. Pages CMS drops an empty price instead of writing `null`, which the validator accepts.
+- **Deliberate duplicate name:** the deploy failed, the live site kept the previous version, and the issue "La página no se publicó" (#4) quoted the Spanish validator message. After the owner deleted the duplicate, the next deploy succeeded and #4 was closed.
+
+**Learned:** the failure alert reaches GitHub (and the owner's e-mail), not Pages CMS, so an editor without a GitHub account will not see it. An e-mail alert for the editor can be added later if needed.
+
+**Still open:** the GPS-stripping test with a real phone photo (the uploaded image was a PNG without metadata), real contact data, and hand-over to the editor.
