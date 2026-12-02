@@ -1,7 +1,7 @@
 # Catalog editing without code, and WhatsApp checkout: design
 
 Date: 2026-11-30 (updated 2026-12-01)
-Status: owner answered the open questions and approved the builder's calls; awaiting final sign-off
+Status: approved by the owner on 2026-12-01
 
 ## Intent
 
@@ -108,7 +108,7 @@ Editing `products.js` directly in GitHub's web editor was dismissed early: it is
 
   If the check fails, nothing is deployed.
 
-  The cleanup commit triggers the workflow again. That second run finds nothing to clean, makes no commit, and deploys, so the workflow does not loop. The cleanup commit touches only image files and keeps their names, so it does not conflict with the editor's next edit to `data/products.json`.
+  The same run continues with the cleaned files. A push made with the workflow's own `GITHUB_TOKEN` does not trigger another run, so there is no loop. The cleanup commit touches only image files and keeps their names, so it does not conflict with the editor's next edit to `data/products.json`.
 - **Failure notification:** commits made through Pages CMS are authored by its GitHub App, so GitHub's usual "your workflow failed" email may not reach the owner. On failure, the workflow therefore opens (or comments on) a GitHub issue, which notifies the owner as a repo watcher.
 - **Failure recovery:** a failed save stays on `main`, so later saves keep failing until it is fixed. There is no automatic revert, because that would silently throw away the editor's work. Instead:
   - The form constraints (required fields, category select, number field) prevent most errors up front. What remains is mainly duplicate names and missing images.
@@ -322,6 +322,6 @@ Claude explained that, today, the customer must type a name and a WhatsApp numbe
 
 **Owner:** option A, WhatsApp only.
 
-### 8. Still open
+### 8. Sign-off (2026-12-01)
 
-- Final sign-off of this document before the build plan is written.
+The owner approved this document by starting the build plan. The plan is at `docs/superpowers/plans/2026-12-01-catalog-cms-whatsapp-checkout.md`.
