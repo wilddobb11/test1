@@ -1,46 +1,56 @@
-# Catalog CMS and WhatsApp Checkout Implementation Plan
+# Catalog CMS, WhatsApp Checkout and Code Quality Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Move the catalog and contact data out of code into JSON files that a non-programmer edits through Pages CMS, and replace the order form with a WhatsApp-only checkout. Publishing goes through a GitHub Actions workflow that cleans photos and validates the data first.
+**Goal:** Pre-launch the Wild Inscription store on GitHub Pages as a portfolio-grade codebase. The catalog and contact data live in JSON edited through Pages CMS, checkout is WhatsApp-only, and the code is modular ES modules guarded by ESLint, Prettier, TypeScript type checks and tests in CI.
 
 **Architecture:**
-- **Browser:** the site stays static and dependency-free. `lib.js` holds the pure logic, as a classic script that also exports itself for Node. `script.js` fetches `data/products.json` and `data/settings.json` and renders the page.
-- **Publishing:** a workflow on `main` cleans images with ImageMagick, validates the data with `scripts/validate-data.js`, builds `_site/` with `scripts/build-site.js` (hidden products dropped), and deploys to GitHub Pages. On failure, it opens or comments on an issue.
+- **Browser:** static and dependency-free. `index.html` loads one ES module (`js/main.js`), which fetches `data/products.json` and `data/settings.json` and wires up small, single-responsibility modules. The pure logic is unit-tested with `node:test`.
+- **Publishing:** a GitHub Actions workflow on `main`:
+  1. cleans photos with ImageMagick;
+  2. runs `npm run check` (lint, format check, types, tests, data validation);
+  3. builds `_site/` without hidden products or tooling files;
+  4. deploys it, opening a GitHub issue on failure.
 
-**Tech Stack:** HTML/CSS/vanilla JS, Node 22+ built-ins (`node:test`, `node:assert`, `fs`) for tests and scripts with no npm packages, ImageMagick on the CI runner, GitHub Actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`), Pages CMS (`.pages.yml`).
+  The deploy step is the only host-specific part, so moving to Cloudflare later is a small change.
 
-**Spec:** `docs/superpowers/specs/2026-11-30-catalog-cms-design.md`
+**Tech Stack:** HTML/CSS/vanilla JS (ES modules), Node 22+, dev-only npm packages (`eslint`, `@eslint/js`, `globals`, `prettier`, `typescript`, `@types/node`), ImageMagick on the CI runner, GitHub Actions + GitHub Pages, Pages CMS.
+
+**Spec:** `docs/superpowers/specs/2026-11-30-catalog-cms-design.md` (including *Code quality, portfolio and hosting phases*)
 
 ## Global Constraints
 
 - **Language:**
-  - code, comments, commit messages and developer docs: English;
+  - code, identifiers, comments, commit messages, README and developer docs: English;
   - customer-facing copy, Pages CMS labels and `docs/editor-guide.md`: Spanish.
-- Prices are integer COP. An empty, null or missing price means "Consultar precio" on cards and "a cotizar" in the cart and message.
-- **No npm dependencies:** no `package.json` and no CDNs.
-- **CSP:** stays `default-src 'none'`, with `'self'` only for scripts, styles and images. Add exactly `connect-src 'self'`. Keep `form-action 'none'`, `base-uri 'none'` and `object-src 'none'`.
-- **DOM:** built only through `el()` or `textContent`. Never use `innerHTML`.
-- **Totals:** always computed from the frozen catalog, never from the DOM.
-- **Limits:** `MAX_QTY = 50`. Notes are at most 500 characters after cleaning.
+- **Dependencies:** zero at runtime, with no CDNs and nothing in the published site from npm. `package.json` is dev-only: `"private": true`, `"type": "module"`, `"engines": { "node": ">=22" }`. The lockfile is committed.
+- **CSP**, exactly: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'`.
+- **DOM:** built only through `buildElement()` (in `js/dom.js`) or `textContent`. Never use `innerHTML`.
+- **Totals:** always computed from the prepared catalog, never from the DOM.
+- **Limits:** `MAX_QTY = 50` and `NOTES_MAX = 500`.
+- **Code style**, enforced by tooling:
+  - Prettier defaults, with `printWidth: 100`;
+  - ESLint recommended, plus `eqeqeq`, `prefer-const`, `no-unused-expressions`, and `id-length: ["error", { min: 2, exceptions: ["_", "i"] }]`;
+  - JSDoc types on every export, checked by `tsc` with `checkJs`, `strict` and `noEmit`.
+- **Prices:** integer COP. An empty, null or missing price means "Consultar precio" on cards and "a cotizar" in the cart and message.
 - **Product fields:**
   - `name`: string, required, ≤ 80 characters;
-  - `category`: one of the 7 categories below;
+  - `category`: one of the categories below;
   - `price`: positive integer or empty;
   - `weight`: string, optional;
   - `time`: string, optional;
-  - `images`: non-empty list of paths in `img/`, `.jpg`/`.jpeg`/`.png`/`.webp`;
+  - `images`: non-empty list of `img/…` paths ending in `.jpg`, `.jpeg`, `.png` or `.webp`;
   - `visible`: boolean, default true.
-- Categories, verbatim and in this order: `Cosplay`, `Katanas y espadas`, `Fursuit`, `Accesorios`, `Llaveros`, `Figuras`, `Hogar y escritorio`.
+- **Categories**, verbatim and in this order: `Cosplay`, `Katanas y espadas`, `Fursuit`, `Accesorios`, `Llaveros`, `Figuras`, `Hogar y escritorio`.
 - **Settings fields:**
   - `whatsapp`: digits only, 8–15;
   - `email`;
   - `city`;
   - `socials`: a list of `{ network, handle }`. `network` is one of `instagram`, `tiktok`, `facebook`, `youtube`, `x`; `handle` matches `^[A-Za-z0-9._-]{1,30}$`.
-- **Image cleanup:** strip all metadata; long side ≤ 1600 px; JPEG quality 82.
-- **Paths:** the site is served under `/test1/` today, so all asset and image paths are relative, with no leading `/`.
-- **Validation messages:** in Spanish, naming the product and the field, e.g. `Producto "Katana morada": falta la foto img/katana-morada-1.jpg`.
-- **Checkout message**, exact format, one line per cart item:
+- **Image cleanup:** auto-orient, strip all metadata, long side ≤ 1600 px, JPEG quality 82.
+- **Paths:** relative everywhere, with no leading `/`, so the site works under any sub-path or domain.
+- **Validation messages:** in Spanish, naming the product and field, e.g. `Producto "Katana morada": falta la foto img/katana-morada-1.jpg`.
+- **Checkout message**, exact format:
 
   ```
   Hola, quiero hacer este pedido en Wild Inscription:
@@ -56,310 +66,322 @@
   - If every item is unpriced, the total line is `Total estimado: a cotizar`.
   - If the cart is empty but there are notes, the first line is `Hola, quiero hacer un pedido en Wild Inscription.` followed by the notes line.
   - Omit the `Notas:` line when the notes are empty.
+- **Repo:** it is renamed to `wild-inscription`. The public URL becomes `https://wilddobb11.github.io/wild-inscription/`.
+- **License:** MIT for the code. Photos (`img/`), logo and brand assets (`assets/`, except `assets/icons/`, which are CC0 Simple Icons) and the "Wild Inscription" name are all rights reserved.
 
 ## Review Focus
 
-1. **Special characters in product names and notes** (`ñ`, `é`, `&`, `#`, `?`, quotes, emoji, line breaks) must reach WhatsApp intact: no truncated URL and no broken encoding. Pinned in Task 1 (`whatsappUrl round-trips special characters`).
-2. **Names that differ only by accents or case** ("Katana Morada" / "katana morada", "Dragón" / "Dragon") produce the same slug and must be rejected, not silently merged in the cart. Pinned in Task 2 (`rejects names whose slugs collide`).
-3. **Pages CMS can write an empty price as `""`, `null` or a missing key, and image paths with a leading `/`.** All of them must behave as "Consultar precio" and as valid relative paths. Pinned in Task 1 (`prepareCatalog normalizes CMS quirks`).
-4. **A hidden product must not be reachable at all:** not in the deployed JSON, not in the gallery, and not addable to the cart. Pinned in Task 1 (`prepareCatalog drops hidden products`) and Task 4 (`build omits hidden products`).
-5. **Data that fails to load or parse** (deploy race, file missing in local preview) must show a Spanish error message, not a blank page. Pinned in Task 3, Step 6 (browser check with `data/products.json` temporarily renamed).
+1. **Special characters in names and notes** (`ñ`, `é`, `&`, `#`, `?`, quotes, emoji, line breaks) must reach WhatsApp intact. Pinned in Task 2 (`whatsappUrl round-trips special characters`).
+2. **Names that differ only by accents or case** produce the same slug and must be rejected, not merged in the cart. Pinned in Task 3 (`rejects names whose slugs collide`).
+3. **Pages CMS can write an empty price as `""`, `null` or a missing key, and image paths with a leading `/`.** All must behave as "Consultar precio" and as valid relative paths. Pinned in Task 2 (`prepareCatalog normalizes CMS quirks`).
+4. **A hidden product must not be reachable:** not in the deployed JSON, not in the gallery, not in the cart. Pinned in Task 2 (`prepareCatalog drops hidden products`) and Task 5 (`build omits hidden products`).
+5. **Data that fails to load or parse** must show a Spanish error message, not a blank page. Pinned in Task 4, Step 6 (browser check with the data file renamed).
 
 ---
 
-### Task 1: Pure logic in `lib.js`
+### Task 1: Tooling foundation
 
 **Files:**
-- Create: `lib.js`
-- Test: `tests/lib.test.js`
+- Create: `package.json`, `package-lock.json`, `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `jsconfig.json`, `.editorconfig`, `.gitignore`, `.gitattributes`, `tests/smoke.test.js`
 
 **Interfaces:**
-- Produces (global `WI` in the browser, `module.exports` in Node), all pure, no DOM:
-  - `MAX_QTY = 50`, `NOTES_MAX = 500`
-  - `slugify(name: string) -> string`: lowercase, accents removed (NFD + strip combining marks), non-alphanumerics collapsed to `-`, trimmed of `-`.
-  - `normalizeImagePath(p: string) -> string`: strips leading `/`.
-  - `prepareCatalog(raw: object[]) -> readonly Product[]`: drops `visible === false`; `price` becomes a positive integer or `null`; image paths normalized; adds `id = slugify(name)`; deep-frozen. `Product = { id, name, category, price: number|null, weight?, time?, images: string[] }`.
-  - `formatCOP(n: number) -> string`: `"$" + n.toLocaleString("es-CO")`, giving `$42.000`.
-  - `cleanNotes(s: string) -> string`: removes control characters except `\n`, trims, truncates to `NOTES_MAX`.
-  - `cartSummary(cart: Map<string, number>, byId: Map<string, Product>) -> { total: number, hasQuote: boolean, lines: { name, qty, unitPrice: number|null }[] }`: ignores unknown ids.
-  - `buildOrderMessage(cart, byId, notes: string) -> string`: exact format from Global Constraints.
-  - `whatsappUrl(number: string, text: string) -> string`: `https://wa.me/<digits>?text=<encodeURIComponent(text)>`.
-  - `socialUrl(network: string, handle: string) -> string|null`. Templates:
-    - instagram → `https://instagram.com/<h>`
-    - tiktok → `https://www.tiktok.com/@<h>`
-    - facebook → `https://facebook.com/<h>`
-    - youtube → `https://youtube.com/@<h>`
-    - x → `https://x.com/<h>`
-    - anything else → `null`
+- Produces the npm scripts every later task runs:
+  - `test`: `node --test`
+  - `lint`: `eslint .`
+  - `format`: `prettier --write .`
+  - `format:check`: `prettier --check .`
+  - `typecheck`: `tsc -p jsconfig.json`
+  - `validate`: `node scripts/validate-data.js`
+  - `build`: `node scripts/build-site.js`
+  - `check`: `npm run lint && npm run format:check && npm run typecheck && npm test && npm run validate`
 
-    `<h>` is `encodeURIComponent(handle)`.
-- Module wrapper: `(function (root) { ... if (typeof module === "object" && module.exports) module.exports = WI; else root.WI = Object.freeze(WI); })(this);`
+  Until Task 3 creates the validator, `check` omits `validate`. Task 3 adds it back.
 
-- [ ] **Step 1: Write the failing tests** in `tests/lib.test.js` using `node:test` and `node:assert/strict`, with `const WI = require("../lib.js")`:
+- [ ] **Step 1: Create the config files**
+  - **`eslint.config.js`:** a flat config with `@eslint/js` recommended plus the rules in Global Constraints. `globals.browser` applies to `js/**`, `globals.node` to `scripts/**`, `tests/**` and `eslint.config.js`. Ignore `_site/`, `node_modules/`, and the legacy `script.js` and `products.js`; Task 4 removes that last ignore when the files are deleted.
+  - **`.prettierignore`:** `data/`, `_site/`, `package-lock.json`, `docs/superpowers/`, the legacy `script.js`, `products.js` and `style.css` (the ignore is removed in Task 4), and `*.md`. Markdown is kept as hand-written.
+  - **`jsconfig.json`:** `checkJs`, `strict`, `noEmit`, `module`/`target` `ES2022`, `moduleResolution: "Bundler"`, `lib: ["ES2022", "DOM", "DOM.Iterable"]`, `types: ["node"]`, `include: ["js", "scripts", "tests"]`.
+  - **`.editorconfig`:** UTF-8, LF, 2-space indent, final newline.
+  - **`.gitignore`:** `node_modules/`, `_site/`.
+  - **`.gitattributes`:** `* text=auto eol=lf`, and `*.jpg *.jpeg *.png *.webp *.ico binary`.
 
-```js
-test("slugify removes accents and case", () => {
-  assert.equal(WI.slugify("Dragón Articulado!"), "dragon-articulado");
-  assert.equal(WI.slugify("Katana Morada"), WI.slugify("katana morada"));
-});
-test("prepareCatalog normalizes CMS quirks", () => {
-  const p = WI.prepareCatalog([
-    { name: "A", category: "Cosplay", price: "", images: ["/img/a.jpg"] },
-    { name: "B", category: "Cosplay", images: ["img/b.jpg"] },
-    { name: "C", category: "Cosplay", price: null, images: ["img/c.jpg"] },
-    { name: "D", category: "Cosplay", price: 6000, images: ["img/d.jpg"] },
-  ]);
-  assert.deepEqual(p.map((x) => x.price), [null, null, null, 6000]);
-  assert.equal(p[0].images[0], "img/a.jpg");
-  assert.equal(p[3].id, "d");
-  assert.ok(Object.isFrozen(p) && Object.isFrozen(p[0]) && Object.isFrozen(p[0].images));
-});
-test("prepareCatalog drops hidden products", () => {
-  const p = WI.prepareCatalog([
-    { name: "Shown", category: "Cosplay", images: ["img/s.jpg"] },
-    { name: "Gone", category: "Cosplay", images: ["img/g.jpg"], visible: false },
-  ]);
-  assert.deepEqual(p.map((x) => x.name), ["Shown"]);
-});
-test("buildOrderMessage matches the spec example", () => {
-  const p = WI.prepareCatalog([
-    { name: "Katana morada", category: "Katanas y espadas", price: 42000, images: ["img/k.jpg"] },
-    { name: "Llavero gatitos", category: "Llaveros", price: 6000, images: ["img/l.jpg"] },
-    { name: "Espada WoW", category: "Katanas y espadas", images: ["img/e.jpg"] },
-  ]);
-  const byId = new Map(p.map((x) => [x.id, x]));
-  const cart = new Map([["katana-morada", 1], ["llavero-gatitos", 3], ["espada-wow", 1]]);
-  assert.equal(WI.buildOrderMessage(cart, byId, "la katana en negro mate"),
-    "Hola, quiero hacer este pedido en Wild Inscription:\n- 1 x Katana morada ($42.000)\n- 3 x Llavero gatitos ($18.000)\n- 1 x Espada WoW (a cotizar)\nTotal estimado: $60.000 + piezas a cotizar\nNotas: la katana en negro mate");
-});
-test("buildOrderMessage edge cases", () => {
-  // all unpriced -> "Total estimado: a cotizar"; empty cart + notes -> "Hola, quiero hacer un pedido en Wild Inscription.\nNotas: ..."; empty notes -> no Notas line
-});
-test("whatsappUrl round-trips special characters", () => {
-  const text = "Ñandú & #1? \"comillas\" 🐉\nlínea 2";
-  const url = WI.whatsappUrl("573001234567", text);
-  assert.ok(url.startsWith("https://wa.me/573001234567?text="));
-  assert.equal(decodeURIComponent(url.split("?text=")[1]), text);
-});
-test("cleanNotes strips control chars and truncates", () => {
-  assert.equal(WI.cleanNotes("a\u0007b\nc  "), "ab\nc");
-  assert.equal(WI.cleanNotes("x".repeat(600)).length, 500);
-});
-test("socialUrl templates", () => {
-  assert.equal(WI.socialUrl("tiktok", "wild.ins"), "https://www.tiktok.com/@wild.ins");
-  assert.equal(WI.socialUrl("myspace", "x"), null);
-});
-test("cartSummary ignores unknown ids", () => { /* an unknown id contributes no line and no total */ });
-```
+- [ ] **Step 2: Install the dev dependencies**
 
-Write the bodies of the two stubbed tests with the assertions stated in their comments.
+  Run: `npm install --save-dev eslint @eslint/js globals prettier typescript @types/node`
+  Expected: `package-lock.json` is created, and `package.json` lists only devDependencies.
 
-- [ ] **Step 2: Run the tests and verify they fail**
+- [ ] **Step 3: Write `tests/smoke.test.js`** with one test, `test("node test runner works", () => assert.ok(true))`, so `npm test` has something to run.
 
-Run: `node --test tests/`
-Expected: FAIL with `Cannot find module '../lib.js'`
+- [ ] **Step 4: Normalize line endings and run the checks**
 
-- [ ] **Step 3: Implement `lib.js`** with the interfaces above.
-
-- [ ] **Step 4: Run the tests and verify they pass**
-
-Run: `node --test tests/`
-Expected: all tests in `tests/lib.test.js` pass. The old `tests/catalogo.test.js` still passes.
+  Run: `git add --renormalize . && npm run lint && npm run format:check && npm run typecheck && npm test`
+  Expected: all four exit 0. The renormalize diff contains only line-ending changes.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add lib.js tests/lib.test.js
-git commit -m "Add pure order and catalog logic in lib.js"
+git add -A
+git commit -m "Add dev tooling: ESLint, Prettier, TypeScript checks, node:test"
 ```
 
 ---
 
-### Task 2: Data files, photo renames, and the validator
+### Task 2: Core logic modules
+
+**Files:**
+- Create: `js/catalog.js`, `js/format.js`, `js/cart.js`, `js/order-message.js`, `js/social.js`
+- Test: `tests/catalog.test.js`, `tests/cart.test.js`, `tests/order-message.test.js`, `tests/social.test.js`
+- Delete: `tests/smoke.test.js`
+
+**Interfaces:**
+- Produces, all pure, with JSDoc types and no DOM:
+  - **`js/catalog.js`:**
+    - `CATEGORIES`: frozen array of the 7 strings;
+    - typedefs `RawProduct` and `Product = { id: string, name: string, category: string, price: number | null, weight?: string, time?: string, images: readonly string[] }`;
+    - `slugify(name: string): string`: lowercase, accents removed (NFD + strip combining marks), runs of non-alphanumerics become `-`, trimmed of `-`;
+    - `normalizeImagePath(path: string): string`: strips leading `/`;
+    - `prepareCatalog(rawProducts: RawProduct[]): readonly Product[]`: drops `visible === false`, normalizes price and image paths, adds `id = slugify(name)`, deep-freezes.
+  - **`js/format.js`:** `formatCOP(amount: number): string`, returning `"$" + amount.toLocaleString("es-CO")`.
+  - **`js/cart.js`:**
+    - `MAX_QTY = 50`;
+    - typedef `Cart = Map<string, number>`;
+    - `summarizeCart(cart: Cart, productsById: Map<string, Product>): { total: number, hasQuote: boolean, lines: { name: string, quantity: number, unitPrice: number | null }[] }`: unknown ids are ignored.
+  - **`js/order-message.js`:**
+    - `NOTES_MAX = 500`;
+    - `cleanNotes(text: string): string`: removes control characters except `\n`, trims, truncates to `NOTES_MAX`;
+    - `buildOrderMessage(cart: Cart, productsById: Map<string, Product>, notes: string): string`: the exact format in Global Constraints;
+    - `whatsappUrl(phoneDigits: string, text: string): string`, returning `https://wa.me/<digits>?text=<encodeURIComponent(text)>`.
+  - **`js/social.js`:**
+    - `NETWORKS`: frozen `[{ id: "instagram", label: "Instagram" }, { id: "tiktok", label: "TikTok" }, { id: "facebook", label: "Facebook" }, { id: "youtube", label: "YouTube" }, { id: "x", label: "X" }]`;
+    - `socialUrl(network: string, handle: string): string | null`, with these templates (`<h>` = `encodeURIComponent(handle)`):
+      - instagram → `https://instagram.com/<h>`
+      - tiktok → `https://www.tiktok.com/@<h>`
+      - facebook → `https://facebook.com/<h>`
+      - youtube → `https://youtube.com/@<h>`
+      - x → `https://x.com/<h>`
+      - anything else → `null`
+
+- [ ] **Step 1: Write the failing tests** with `node:test` and `node:assert/strict`, importing from `../js/…`:
+  - `catalog.test.js`:
+    - `slugify removes accents and case`: `slugify("Dragón Articulado!") === "dragon-articulado"`, and `slugify("Katana Morada") === slugify("katana morada")`.
+    - `prepareCatalog normalizes CMS quirks`:
+      - prices `""`, missing, `null` and `6000` become `[null, null, null, 6000]`;
+      - `"/img/a.jpg"` becomes `"img/a.jpg"`;
+      - the id of `"D"` is `"d"`;
+      - the array, each product and each images array are frozen.
+    - `prepareCatalog drops hidden products`: of `[{ name: "Shown" }, { name: "Gone", visible: false }]`, only `"Shown"` remains.
+  - `cart.test.js`: `summarizeCart ignores unknown ids` (an unknown id adds no line and no total), and `summarizeCart flags unpriced items` (`hasQuote === true`, and `total` sums only priced lines).
+  - `order-message.test.js`:
+    - `buildOrderMessage matches the spec example`: the three products from Global Constraints, with notes `"la katana en negro mate"` → exactly the example text.
+    - `buildOrderMessage edge cases`:
+      - all unpriced gives `Total estimado: a cotizar`;
+      - an empty cart with notes gives `Hola, quiero hacer un pedido en Wild Inscription.\nNotas: …`;
+      - empty notes give no `Notas:` line.
+    - `whatsappUrl round-trips special characters`: with text `"Ñandú & #1? \"comillas\" 🐉\nlínea 2"`, the URL starts with `https://wa.me/573001234567?text=`, and `decodeURIComponent` of the part after `?text=` equals the text.
+    - `cleanNotes strips control chars and truncates`: `cleanNotes("a\u0007b\nc  ") === "ab\nc"`, and 600 `x` become 500.
+  - `social.test.js`: `socialUrl("tiktok", "wild.ins") === "https://www.tiktok.com/@wild.ins"`, and `socialUrl("myspace", "x") === null`.
+
+- [ ] **Step 2: Run the tests and verify they fail**
+
+  Run: `npm test`
+  Expected: FAIL with `Cannot find module` for `js/catalog.js` and the other modules.
+
+- [ ] **Step 3: Implement the five modules** with the interfaces above, and delete `tests/smoke.test.js`.
+
+- [ ] **Step 4: Run the checks**
+
+  Run: `npm run lint && npm run format:check && npm run typecheck && npm test`
+  Expected: all pass.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A js tests
+git commit -m "Add catalog, cart, order message, format and social modules"
+```
+
+---
+
+### Task 3: Data files, photo renames, and the validator
 
 **Files:**
 - Create: `data/products.json`, `data/settings.json`, `scripts/validate-data.js`
 - Test: `tests/validate-data.test.js`
 - Rename: all 45 files in `img/` (`git mv`)
 - Delete: `products.js`, `tests/catalogo.test.js`
+- Modify: `package.json` (add `validate` to `check`)
 
 **Interfaces:**
-- Consumes: `WI.slugify` (Task 1).
+- Consumes: `CATEGORIES` and `slugify` from `js/catalog.js`, `NETWORKS` from `js/social.js`.
 - Produces:
-  - `CATEGORIES` (the 7 strings from Global Constraints) and `NETWORKS = ["instagram","tiktok","facebook","youtube","x"]`, exported from `scripts/validate-data.js`.
-  - `validateData({ products, settings, fileExists: (relPath) => boolean }) -> string[]`, returning Spanish error messages (an empty array means valid).
-  - CLI: `node scripts/validate-data.js [rootDir=.]` reads `data/*.json` and checks files against `rootDir`. It prints `OK: N productos verificados` and exits 0, or prints one error per line and exits 1. A JSON parse error is reported as `data/products.json no es un JSON válido: <message>`.
+  - `validateData({ products, settings, fileExists }: { products: unknown, settings: unknown, fileExists: (relativePath: string) => boolean }): string[]`, returning Spanish messages (an empty array means valid).
+  - CLI `node scripts/validate-data.js [rootDir=.]`: prints `OK: N productos verificados` and exits 0, or one error per line and exits 1. A JSON parse error prints `data/products.json no es un JSON válido: <message>`. The CLI runs only when the file is executed directly (`import.meta.url === pathToFileURL(process.argv[1]).href`).
 
 - [ ] **Step 1: Write the failing tests** in `tests/validate-data.test.js`:
-  - `accepts a valid minimal catalog`: one product, valid settings → `[]`.
-  - `rejects names whose slugs collide`: "Katana Morada" + "katana morada" → one message containing `"katana morada"` and `nombre repetido`.
-  - `reports a missing photo by product name`: `fileExists` returns false → `Producto "Katana morada": falta la foto img/katana-morada-1.jpg`.
+  - `accepts a valid minimal catalog` → `[]`.
+  - `rejects names whose slugs collide`: "Katana Morada" + "katana morada" → one message containing `nombre repetido`.
+  - `reports a missing photo by product name`: `Producto "Katana morada": falta la foto img/katana-morada-1.jpg`.
   - `rejects bad price, unknown category, empty images, bad extension`: one message each, every one starting with `Producto "<name>":`.
   - `accepts empty, null and missing price`.
-  - `validates settings`: whatsapp `"+57 300"` → message mentions `WhatsApp`; email without `@` → message mentions `correo`; handle `"@wild"` and network `"myspace"` → one message each.
-  - `pages config lists every category`: `.pages.yml` text includes each `CATEGORIES` entry. Mark this one `{ skip: !fs.existsSync(".pages.yml") }` until Task 6.
-  - `real data is valid`: run `validateData` on the actual `data/*.json` with `fs.existsSync` → `[]`.
+  - `validates settings`: whatsapp `"+57 300"` → a message mentioning `WhatsApp`; email without `@` → one mentioning `correo`; handle `"@wild"` and network `"myspace"` → one message each.
+  - `real data is valid`: the real `data/*.json` with `fs.existsSync` → `[]`.
+  - `pages config lists every category and network`: the `.pages.yml` text includes each `CATEGORIES` entry and each `NETWORKS` id. Use `{ skip: !existsSync(".pages.yml") }` until Task 7.
 
 - [ ] **Step 2: Run the tests and verify they fail**
 
-Run: `node --test tests/`
-Expected: FAIL with `Cannot find module '../scripts/validate-data.js'`
+  Run: `npm test`
+  Expected: FAIL with `Cannot find module` for `scripts/validate-data.js`.
 
-- [ ] **Step 3: Implement `scripts/validate-data.js`** with the interfaces above. Export via `module.exports` and run the CLI only when `require.main === module`.
+- [ ] **Step 3: Implement `scripts/validate-data.js`.**
 
-- [ ] **Step 4: Migrate the data** with a one-off script kept in the scratchpad (not committed). It loads `products.js` in a `vm` context, as the old test did, and writes:
+- [ ] **Step 4: Migrate the data** with a one-off script in the scratchpad (not committed), which loads `products.js` in a `vm` context:
   - **`data/products.json`:**
-    - same order, as a pretty-printed 2-space JSON array;
-    - fields `name, category, price, weight, time, images, visible: true`;
-    - `price: null` kept as `null`.
-  - **Photo renames:** each photo becomes `img/<slugify(first product using it)>-<n>.jpg`, where `n` is its 1-based position in that product's list. Use `git mv` so history follows.
-    - Photo `09` is shared by "Katana negra" and "Katana morada": it becomes `img/katana-negra-1.jpg`, and both products reference it.
-  - **`data/settings.json`:** the current placeholders — `whatsapp: "573000000000"`, `email: "contacto@wildinscription.com"`, `city: "Tu ciudad, País"`, `socials: [{ "network": "instagram", "handle": "wildinscription" }]`.
-  - Then delete `products.js` and `tests/catalogo.test.js`.
+    - same order, as a 2-space-indented array;
+    - fields `name, category, price, weight, time, images, visible: true`.
+  - **Photo renames:** each photo becomes `img/<slugify(first product using it)>-<n>.jpg`, where `n` is its 1-based position in that product's list. Use `git mv`.
+    - Photo `09` (shared by "Katana negra" and "Katana morada") becomes `img/katana-negra-1.jpg`, and both products reference it.
+  - **`data/settings.json`:** `{ "whatsapp": "573000000000", "email": "contacto@wildinscription.com", "city": "Tu ciudad, País", "socials": [{ "network": "instagram", "handle": "wildinscription" }] }`.
+  - Delete `products.js` and `tests/catalogo.test.js`, and add `validate` back into `check`.
 
-- [ ] **Step 5: Run the tests and the CLI**
+- [ ] **Step 5: Run the checks**
 
-Run: `node --test tests/ && node scripts/validate-data.js`
-Expected: all tests pass (the `.pages.yml` test is skipped). The CLI prints `OK: 41 productos verificados`.
+  Run: `npm run check`
+  Expected: all pass, the `.pages.yml` test is skipped, and the output includes `OK: 41 productos verificados`.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add -A data img scripts/validate-data.js tests products.js
+git add -A data img scripts tests products.js package.json
 git commit -m "Move catalog and settings to JSON, rename photos, add data validator"
 ```
 
-The site is broken between this commit and Task 3, because `script.js` still expects `PRODUCTS`. Tasks 2 and 3 ship in the same pull request.
+The site is broken until Task 4 (`script.js` still expects `PRODUCTS`). Tasks 3 and 4 ship in the same pull request.
 
 ---
 
-### Task 3: Rework the page: data loading, WhatsApp checkout, social links, fixes
+### Task 4: UI modules and page markup
 
 **Files:**
-- Modify: `index.html` (CSP, script tags, order section, social containers), `script.js` (full rework), `style.css` (dedupe and new rules)
-- Create: `assets/icons/{instagram,tiktok,facebook,youtube,x,whatsapp}.svg`
-- Delete: `vista-contacto.png`, `vista-galeria.png`, `vista-inicio.png`, `vista-pedido.png`
+- Create: `js/dom.js`, `js/ui/gallery.js`, `js/ui/lightbox.js`, `js/ui/cart-view.js`, `js/ui/contact.js`, `js/main.js`, `assets/icons/{instagram,tiktok,facebook,youtube,x,whatsapp}.svg`
+- Modify: `index.html`, `style.css`, `eslint.config.js` and `.prettierignore` (remove the legacy ignores)
+- Delete: `script.js`, `vista-contacto.png`, `vista-galeria.png`, `vista-inicio.png`, `vista-pedido.png`
 
 **Interfaces:**
-- Consumes: everything in `WI` (Task 1), and the data shape from Task 2.
-- Produces DOM ids that later docs refer to: `#socialsNav`, `#socialsFooter`, `#contactBox`, `#cartList`, `#cartTotal`, `#orderNotes`, `#buyBtn`, `#orderMsg`, `#loadError`.
+- Consumes: all Task 2 modules, and the data shapes from Task 3.
+- Produces:
+  - `js/dom.js`: `buildElement(tag: string, props?: Record<string, unknown>, ...children: (Node | string | null | false)[]): HTMLElement`. Props: `class`, `text` (sets `textContent`), `on<event>` (adds a listener), anything else via `setAttribute`.
+  - `js/ui/gallery.js`: `renderGallery({ products, filtersEl, gridEl, onAdd, onOpen }): void`. Filter chips derive from the categories present; each card has a thumbnail button (`onOpen(product)`) and an "Agregar al pedido" button (`onAdd(product.id)`). The price shows `formatCOP` or `Consultar precio`.
+  - `js/ui/lightbox.js`: `createLightbox(rootEl: HTMLElement): { open(product: Product): void }`. Handles focus: on open, it stores the opener, focuses `.lb-close` and sets `role="dialog"` and `aria-modal="true"`. Tab is trapped among the lightbox buttons. On close (button, backdrop or Escape), focus returns to the opener. Arrow keys step through photos.
+  - `js/ui/cart-view.js`: `createCartView({ productsById, phoneDigits, listEl, totalEl, countEl, notesEl, buyBtn, messageEl }): { add(productId: string): void }`.
+    - Shows quantities capped at `MAX_QTY`, with `−` and `+` buttons.
+    - The total is `formatCOP(total)` plus ` + piezas a cotizar` when `hasQuote`.
+    - Buy button: if the cart is empty and the cleaned notes are empty, show `Agrega productos o escribe qué necesitas.`; otherwise `window.open(whatsappUrl(...), "_blank", "noopener,noreferrer")`.
+  - `js/ui/contact.js`: `renderContact(settings, { contactEl, socialEls }): void`. Contact cards for WhatsApp (`https://wa.me/<digits>`), email (`mailto:`), city and each social network. Icon links go in each element of `socialEls`, with `target="_blank" rel="noopener noreferrer"` and `aria-label` = the network label. Unknown networks are skipped.
+  - `js/main.js`: `loadData(): Promise<{ products: RawProduct[], settings: Settings }>` (fetches both JSON files), then wires everything up. On any load failure, it un-hides `#loadError` with `No pudimos cargar el catálogo. Recarga la página en unos minutos.`
 
 - [ ] **Step 1: Update `index.html`**
-  - **CSP:** `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'`.
-  - **Scripts:** load `lib.js` then `script.js`. Remove `products.js`.
+  - **CSP:** the string from Global Constraints.
+  - **Script:** a single `<script type="module" src="js/main.js"></script>`.
   - **Order section:**
-    - the cart list;
-    - a total line;
-    - the small text `Precio referencial: el valor final se confirma por WhatsApp.`;
+    - subtitle: `Agrega piezas desde la galería y envíanos tu pedido por WhatsApp. Te confirmamos precio y tiempo de entrega.`;
+    - the cart list and total;
+    - `Precio referencial: el valor final se confirma por WhatsApp.`;
     - `<label>Notas (opcional)<textarea id="orderNotes" maxlength="500" rows="3"></textarea></label>`;
     - `<p id="orderMsg" role="alert"></p>`;
     - `<button id="buyBtn" class="btn" type="button">Comprar por WhatsApp</button>`.
-  - **Removed:** the `<form>`, the name/contact fields, the honeypot and the email button.
-  - **New containers:** `<div id="socialsNav">` in the header after `<nav>`, `<div id="socialsFooter">` in the footer, and a hidden `<p id="loadError" role="alert" hidden>` at the top of `<main>`.
-  - **Subtitle:** the order section reads `Agrega piezas desde la galería y envíanos tu pedido por WhatsApp. Te confirmamos precio y tiempo de entrega.`
+  - **Removed:** the form, name/contact fields, honeypot and email button.
+  - **New containers:** `#socialsNav` in the header, `#socialsFooter` in the footer, and `<p id="loadError" role="alert" hidden>` at the top of `<main>`.
 
-- [ ] **Step 2: Add the icons.** Add monochrome SVGs taken from Simple Icons (CC0), with `fill="currentColor"` replaced by a fixed fill, since CSS cannot style an `<img>` SVG. Use a light color matching `--text` (`#ece9f5`) so they read on the dark background.
+- [ ] **Step 2: Add the icons.** Monochrome SVGs from Simple Icons (CC0), with a fixed fill of `#ece9f5`.
 
-- [ ] **Step 3: Rewrite `script.js`**
-  - **Startup:**
-    - `async function loadData() -> { products, settings }` uses `fetch("data/products.json")` and `fetch("data/settings.json")`.
-    - On any failure, show `#loadError` with `No pudimos cargar el catálogo. Recarga la página en unos minutos.` and stop.
-  - **Keep:** the gallery, filters and lightbox from today's code, reading `WI.prepareCatalog(products)`.
-  - **Cart:** a `Map<id, qty>` capped at `WI.MAX_QTY`. Show prices with `WI.formatCOP`, and "a cotizar" for null prices. Show the total as `WI.formatCOP(total)` plus ` + piezas a cotizar` when `hasQuote`.
-  - **Buy button:**
-    - If the cart is empty and `WI.cleanNotes(notes)` is empty, show `Agrega productos o escribe qué necesitas.` in `#orderMsg`.
-    - Otherwise, `window.open(WI.whatsappUrl(settings.whatsapp, WI.buildOrderMessage(cart, byId, notes)), "_blank", "noopener,noreferrer")`.
-  - **Removed:** the cooldown and the honeypot logic.
-  - **Socials:**
-    - Render each `settings.socials` entry with a non-null `WI.socialUrl(...)` as an icon link (`target="_blank" rel="noopener noreferrer"`, `aria-label` = network name) in `#socialsNav` and `#socialsFooter`, and as a card in `#contactBox`.
-    - The contact box also gets WhatsApp (`https://wa.me/<digits>`), email (`mailto:`) and city.
-  - **Lightbox focus:**
-    - On open, store `document.activeElement` and focus `.lb-close`, and set `role="dialog"` and `aria-modal="true"` on `#lightbox`.
-    - On close (button, backdrop or Escape), restore focus to the stored element.
-    - Tab cycles only among the lightbox's buttons while it is open.
+- [ ] **Step 3: Implement the UI modules and `js/main.js`, and delete `script.js`.** Restyle `style.css`:
+  - merge the duplicate `.thumb` and `.brand` rules;
+  - drop the form and honeypot rules;
+  - add `.socials` (22 px icons, gap `.6rem`), `#orderNotes` and `#loadError`.
 
-- [ ] **Step 4: Update `style.css`.** Merge the duplicated `.thumb` and `.brand` rules, remove the rules for the deleted form and honeypot, and add rules for `.socials` (icon row, 22 px icons, gap `.6rem`), `#orderNotes` and `#loadError`.
+  Remove the legacy entries from `eslint.config.js` and `.prettierignore`, then run `npm run format`.
 
-- [ ] **Step 5: Run the tests**
+- [ ] **Step 4: Run the checks**
 
-Run: `node --test tests/ && node scripts/validate-data.js`
-Expected: PASS, and `OK: 41 productos verificados`.
+  Run: `npm run check`
+  Expected: all pass.
 
-- [ ] **Step 6: Verify in the browser.** Run `python -m http.server 8000` and open `http://localhost:8000/` in Chrome, then check:
-  - 41 cards render, the filters work, and the lightbox opens.
-  - **Lightbox keyboard:** Tab stays inside, Escape closes it, and focus returns to the thumbnail.
-  - Adding "Espada WoW" shows "a cotizar", and the total gets ` + piezas a cotizar`.
-  - **Buy button:** with an empty cart and empty notes, it shows the message and does not open WhatsApp. With items, the opened `wa.me` URL decodes to the exact message format.
-  - The Instagram icon appears in the header, the footer and contact, and links to `https://instagram.com/wildinscription`.
-  - **Load error:** temporarily rename `data/products.json`, reload, and confirm the Spanish error message shows instead of a blank page. Restore the file.
-  - **Console:** no errors and no CSP violations.
-  - **Phone width (390 px):** no horizontal scroll, and the header icons fit.
-
-- [ ] **Step 7: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add -A index.html script.js style.css assets/icons vista-*.png
-git commit -m "Load data from JSON, WhatsApp-only checkout, social links, lightbox focus"
+git add -A
+git commit -m "Split UI into ES modules, WhatsApp-only checkout, social links, lightbox focus"
 ```
+
+- [ ] **Step 6: Verify in the browser.** Run `python -m http.server 8000` and open `http://localhost:8000/` in Chrome:
+  - 41 cards render, the filters work, and the lightbox opens.
+  - **Lightbox keyboard:** Tab stays inside, Escape closes it, and focus returns to the thumbnail.
+  - "Espada WoW" shows "a cotizar", and the total gets ` + piezas a cotizar`.
+  - **Buy button:** with an empty cart and notes, it shows the message and opens nothing. With items, the `wa.me` URL decodes to the exact format.
+  - The Instagram icon appears in the header, the footer and contact, linking to `https://instagram.com/wildinscription`.
+  - **Load error:** rename `data/products.json` and reload; the Spanish error shows instead of a blank page. Restore the file.
+  - **Console:** no errors and no CSP violations.
+  - **390 px width:** no horizontal scroll.
+
+  Fix anything found, then commit again.
 
 ---
 
-### Task 4: Build the deploy copy
+### Task 5: Deploy build
 
 **Files:**
 - Create: `scripts/build-site.js`
 - Test: `tests/build-site.test.js`
 
 **Interfaces:**
-- Produces: `buildSite(rootDir: string, outDir: string) -> { products: number }`.
-  - It copies only `index.html`, `style.css`, `lib.js`, `script.js`, `robots.txt`, `sitemap.xml`, `assets/`, `img/` and `data/settings.json` into `outDir`.
-  - It writes `outDir/data/products.json` with every product whose `visible === false` removed (the same JSON shape, 2-space indent).
-  - It does not copy `docs/`, `tests/`, `scripts/`, `.github/`, `.pages.yml`, `CLAUDE.md`, `README.md` or `SECURITY.md`.
+- Produces: `buildSite(rootDir: string, outDir: string): { products: number }`.
+  - It copies only `index.html`, `style.css`, `robots.txt`, `sitemap.xml`, `js/`, `assets/`, `img/` and `data/settings.json`.
+  - It writes `outDir/data/products.json` with `visible === false` products removed (same shape, 2-space indent).
 - CLI: `node scripts/build-site.js [outDir=_site]` cleans `outDir` first and prints `Built _site: N productos visibles`.
 
-- [ ] **Step 1: Write the failing tests** using a temp dir from `fs.mkdtempSync`:
-  - `build omits hidden products`: a fixture root with 2 products, one `visible: false` → `outDir/data/products.json` has 1 product, and the return value is `{ products: 1 }`.
-  - `build copies only site files`: the fixture includes `docs/x.md`, `CLAUDE.md` and `tests/t.js`; they are absent from `outDir`, while `index.html`, `img/a.jpg` and `data/settings.json` are present.
+- [ ] **Step 1: Write the failing tests** using `fs.mkdtempSync` fixtures:
+  - `build omits hidden products`: 2 products, one hidden → the output JSON has 1 product, and the return value is `{ products: 1 }`.
+  - `build copies only site files`: `docs/x.md`, `CLAUDE.md`, `package.json`, `tests/t.js` and `node_modules/m.js` are absent from the output; `index.html`, `js/main.js`, `img/a.jpg` and `data/settings.json` are present.
 
 - [ ] **Step 2: Run the tests and verify they fail**
 
-Run: `node --test tests/`
-Expected: FAIL with `Cannot find module '../scripts/build-site.js'`
+  Run: `npm test`
+  Expected: FAIL with `Cannot find module` for `scripts/build-site.js`.
 
-- [ ] **Step 3: Implement `scripts/build-site.js`.** Use `fs.cpSync(..., { recursive: true })` for directories.
+- [ ] **Step 3: Implement `scripts/build-site.js`** using `fs.cpSync(..., { recursive: true })`.
 
-- [ ] **Step 4: Run the tests and the CLI**
+- [ ] **Step 4: Run the checks and the build**
 
-Run: `node --test tests/ && node scripts/build-site.js && ls _site`
-Expected: PASS, and `Built _site: 41 productos visibles`. Add `_site/` to `.gitignore` (create the file).
+  Run: `npm run check && npm run build`
+  Expected: PASS, and `Built _site: 41 productos visibles`.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add scripts/build-site.js tests/build-site.test.js .gitignore
-git commit -m "Add deploy build that drops hidden products"
+git add scripts/build-site.js tests/build-site.test.js
+git commit -m "Add deploy build that drops hidden products and tooling files"
 ```
 
 ---
 
-### Task 5: Image cleanup and the deploy workflow
+### Task 6: Photo cleanup and the deploy workflow
 
 **Files:**
-- Create: `scripts/clean-images.sh`, `.github/workflows/deploy.yml`, `.gitattributes`
+- Create: `scripts/clean-images.sh`, `.github/workflows/deploy.yml`
 
 **Interfaces:**
-- Consumes: the `scripts/validate-data.js` CLI (Task 2) and the `scripts/build-site.js` CLI (Task 4).
-- Produces: `scripts/clean-images.sh [dir=img]` processes only files that need it:
-  - A file needs cleaning when it has any metadata profile (`identify -format '%[profiles]'` is non-empty, or it has EXIF properties) or its width or height exceeds 1600.
+- Consumes: the `npm run check` and `npm run build` scripts.
+- Produces: `scripts/clean-images.sh [dir=img]`, which only processes files that need it:
+  - A file needs cleaning when `identify -format '%[profiles]'` is non-empty, it has EXIF properties, or its width or height exceeds 1600.
   - Each such file gets `mogrify -auto-orient -strip -resize '1600x1600>' -quality 82`.
-  - It prints `cleaned: <file>` per file and `nothing to clean` when none. Running it twice in a row changes nothing the second time.
+  - It prints `cleaned: <file>` per file, or `nothing to clean`. A second run changes nothing.
 
-- [ ] **Step 1: Write `scripts/clean-images.sh`.** Use `set -euo pipefail` and loop over `*.jpg *.jpeg *.png *.webp` with `nullglob`. Apply `-auto-orient` before `-strip`, so portrait phone photos are not left rotated once the orientation tag is gone.
+- [ ] **Step 1: Write `scripts/clean-images.sh`**, with `set -euo pipefail` and `nullglob`, looping over `*.jpg *.jpeg *.png *.webp`.
 
-- [ ] **Step 2: Verify idempotence locally, or in a throwaway CI run if ImageMagick is not installed locally**
-  1. Copy one current photo, add metadata with `mogrify -set comment test` (or `exiftool`), and confirm the script prints `cleaned: …`.
-  2. Run it again and confirm `nothing to clean`.
-  3. Run it on the real `img/` and confirm `nothing to clean`. The current photos have no EXIF; if any exceed 1600 px, accept that one-time cleanup.
+- [ ] **Step 2: Verify idempotence,** locally or in a throwaway CI run if ImageMagick is missing locally:
+  1. Add metadata to a copy of one photo; the script prints `cleaned: …`.
+  2. Run it again; it prints `nothing to clean`.
+  3. Run it on the real `img/`; it prints `nothing to clean`, or a one-time resize of oversized photos, which is accepted.
 
 - [ ] **Step 3: Write `.github/workflows/deploy.yml`**
   - **Trigger:** `on: push: branches: [main]` and `workflow_dispatch`.
@@ -367,77 +389,73 @@ git commit -m "Add deploy build that drops hidden products"
   - **Permissions:** `contents: write`, `pages: write`, `id-token: write`, `issues: write`.
   - **Job `build`** on `ubuntu-latest`:
     1. Checkout.
-    2. `actions/setup-node` with node 22.
-    3. `sudo apt-get install -y imagemagick` (skip if already present).
-    4. `bash scripts/clean-images.sh img`.
-    5. If `git status --porcelain img` is non-empty: commit as `github-actions[bot]` with message `Clean uploaded photos (metadata stripped, resized)`, then `git pull --rebase && git push`.
-    6. `node --test tests/`.
-    7. `node scripts/validate-data.js 2>&1 | tee validation.txt`, failing the step on a non-zero exit (`set -o pipefail`).
-    8. `node scripts/build-site.js _site`.
+    2. `actions/setup-node` with node 22 and `cache: npm`.
+    3. `npm ci`.
+    4. Install ImageMagick if missing.
+    5. `bash scripts/clean-images.sh img`.
+    6. If `git status --porcelain img` is non-empty: commit as `github-actions[bot]` with message `Clean uploaded photos (metadata stripped, resized)`, then `git pull --rebase && git push`.
+    7. `npm run check 2>&1 | tee check.txt`, with `set -o pipefail`.
+    8. `npm run build`.
     9. `actions/configure-pages`, then `actions/upload-pages-artifact` with `path: _site`.
+    10. **Failure report**, last, with `if: failure()`:
+        - It uses `gh` with `GH_TOKEN: ${{ github.token }}`, creating the label `deploy-failure` if it is missing.
+        - It comments on the open issue with that label, or creates one titled `La página no se publicó`.
+        - The body contains the run URL and the last 50 lines of `check.txt`.
   - **Job `deploy`:** `needs: build`, environment `github-pages`, `actions/deploy-pages`.
-  - **Job `report-failure`:**
-    - It runs with `needs: [build, deploy]` and `if: failure()`.
-    - It uses `gh` with `GH_TOKEN: ${{ github.token }}` to find an open issue labeled `deploy-failure`. It comments on it, or creates one titled `La página no se publicó` if none is open.
-    - The body includes the run URL and the contents of `validation.txt`. Pass it between jobs as an artifact, or put the step in `build` with `if: failure()` instead, which is simpler.
-    - Create the label if it is missing.
-- [ ] **Step 4: Write `.gitattributes`** with `* text=auto eol=lf` and `*.jpg *.jpeg *.png *.webp *.ico binary`. This stops the CRLF warnings and phantom diffs. Run `git add --renormalize .` and confirm that only line-ending changes appear.
 
-- [ ] **Step 5: Lint the workflow.** Check it with `actionlint` if available (`docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint`). Otherwise, review it against the GitHub Pages starter workflow. Expected: no errors.
+- [ ] **Step 4: Lint the workflow** with `actionlint` (`docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint`), or review it against GitHub's Pages starter workflow if Docker is unavailable.
+  Expected: no errors.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add scripts/clean-images.sh .github/workflows/deploy.yml .gitattributes
-git commit -m "Add photo cleanup and validated GitHub Pages deploy workflow"
+git add scripts/clean-images.sh .github/workflows/deploy.yml
+git commit -m "Add photo cleanup and checked GitHub Pages deploy workflow"
 ```
-
-The workflow is exercised for real in Task 7, after the owner switches Pages to Actions.
 
 ---
 
-### Task 6: Pages CMS configuration and the editor guide
+### Task 7: Pages CMS configuration and the editor guide
 
 **Files:**
 - Create: `.pages.yml`, `docs/editor-guide.md` (Spanish)
 
 **Interfaces:**
-- Consumes: the data shape (Task 2), `CATEGORIES` and `NETWORKS` (Task 2).
-- Produces: `.pages.yml`, which the Task 2 test `pages config lists every category` now checks (no longer skipped).
+- Consumes: the data shapes (Task 3), `CATEGORIES` and `NETWORKS`. The Task 3 test `pages config lists every category and network` now runs.
 
 - [ ] **Step 1: Write `.pages.yml`**
   - **Media:** `media: { input: img, output: img, extensions: [jpg, jpeg, png, webp], rename: safe }`.
-  - **Commit template:** `update: "Actualizar {path} (Pages CMS)"`.
+  - **Commit template:** `update: "Update {path} (Pages CMS)"`.
   - **`settings.content.merge: true`.**
-  - **Content item `productos`:**
+  - **Content `productos`:**
     - `label: Productos`, `type: file`, `path: data/products.json`, `list: true`.
-    - Fields, with Spanish labels:
+    - Fields:
       - `name` → `Nombre` (string, required);
-      - `category` → `Categoría` (select, `values` = the 7 categories verbatim);
+      - `category` → `Categoría` (select over the 7 categories);
       - `price` → `Precio (COP, vacío = consultar)` (number);
-      - `weight` → `Peso` (string);
-      - `time` → `Tiempo de impresión` (string);
+      - `weight` → `Peso`;
+      - `time` → `Tiempo de impresión`;
       - `images` → `Fotos` (image, `multiple: { max: 8 }`, required);
       - `visible` → `Visible en la tienda` (boolean, default true).
-  - **Content item `contacto`:**
+  - **Content `contacto`:**
     - `label: Contacto y redes`, `type: file`, `path: data/settings.json`.
     - Fields:
       - `whatsapp` → `WhatsApp (con código de país, solo números)`;
       - `email` → `Correo`;
       - `city` → `Ciudad`;
-      - `socials` → `Redes sociales`: object list with `network` → `Red` (select over `NETWORKS`, labels `Instagram/TikTok/Facebook/YouTube/X`) and `handle` → `Usuario (sin @)`.
+      - `socials` → `Redes sociales`: object list with `network` → `Red` (select over the `NETWORKS` ids, with their labels) and `handle` → `Usuario (sin @)`.
 
-- [ ] **Step 2: Run the tests**
+- [ ] **Step 2: Run the checks**
 
-Run: `node --test tests/`
-Expected: PASS, including `pages config lists every category`.
+  Run: `npm run check`
+  Expected: all pass, including `pages config lists every category and network`.
 
 - [ ] **Step 3: Write `docs/editor-guide.md` in Spanish, about one page.** It covers:
-  - how to sign in from the email invitation;
-  - adding, editing, reordering and deleting a product;
-  - hiding a sold-out piece with "Visible en la tienda";
-  - uploading photos from the phone, or exporting them as JPG from a computer;
-  - turning off camera location if possible (the git-history caveat in the spec);
+  - signing in from the invitation;
+  - adding, editing, reordering and deleting products;
+  - hiding sold-out pieces;
+  - photos from the phone, or exported as JPG from a computer;
+  - turning off camera location (the git-history caveat);
   - changes appearing within about 2 minutes;
   - "si en 5 minutos no ves tu cambio, avisa al dueño".
 
@@ -448,57 +466,93 @@ git add .pages.yml docs/editor-guide.md
 git commit -m "Add Pages CMS config and Spanish editor guide"
 ```
 
-The CMS combination (`type: file` + `list: true` with an image-list field) is verified for real in Task 7.
-
 ---
 
-### Task 7: Docs, go-live, and end-to-end verification
+### Task 8: Repo rename, license, and a portfolio-grade README
 
 **Files:**
-- Modify: `README.md`, `SECURITY.md`, `CLAUDE.md`
+- Create: `LICENSE`, `docs/screenshots/{home,gallery,cart,mobile}.png`
+- Modify: `README.md`, `SECURITY.md`, `CLAUDE.md`, `index.html` (canonical, `og:url`, `og:image`, `twitter:image`), `sitemap.xml`, `robots.txt`
 
 **Interfaces:**
 - Consumes: everything above.
 
-- [ ] **Step 1: Update the docs**
-  - **Everywhere:** test command `node --test tests/`, data check `node scripts/validate-data.js`, and local preview `python -m http.server 8000` (the site no longer works from `file://`).
-  - **`CLAUDE.md`:** rewrite the Architecture and Security-invariants sections for:
-    - `lib.js`, `script.js` and the `data/` files;
-    - slug ids;
+- [ ] **Step 1: Rename the repo.** With the owner's OK (already given), run:
+
+  ```
+  gh repo rename wild-inscription -R wilddobb11/test1 --yes
+  git remote set-url origin https://github.com/wilddobb11/wild-inscription.git
+  ```
+
+  Expected: `git remote -v` shows the new URL, and `gh repo view` succeeds.
+
+- [ ] **Step 2: Update the public URLs.** Replace every `https://wilddobb11.github.io/test1/` with `https://wilddobb11.github.io/wild-inscription/`.
+
+  Run: `grep -rn "test1" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=docs .`
+  Expected: no matches.
+
+- [ ] **Step 3: Write `LICENSE`:** the MIT text for the code (`Copyright (c) 2026 Wild Inscription`), followed by a section stating that the photos in `img/`, the logo and brand assets in `assets/` (except `assets/icons/`, Simple Icons, CC0), and the "Wild Inscription" name are not covered and are all rights reserved.
+
+- [ ] **Step 4: Take the screenshots** with Chrome against the local server: home, gallery, cart with items, and a 390 px mobile view. Save them as PNGs in `docs/screenshots/`.
+
+- [ ] **Step 5: Rewrite `README.md` as an English case study.** Sections:
+  1. One-line pitch, and the live link.
+  2. The screenshots.
+  3. Features: gallery, cart, WhatsApp checkout, no-code catalog editing, photo privacy cleanup.
+  4. Architecture: a short text diagram of browser modules → data JSON ← Pages CMS → GitHub → Actions (clean, check, build) → Pages.
+  5. Key decisions and trade-offs, linking to the spec. Cover: no framework, why WhatsApp, JSON over a database, why a git-based CMS, CSP, and the hosting phases.
+  6. Run and test: `npm ci`, `npm run check`, `python -m http.server 8000`.
+  7. Project structure: one line per folder.
+  8. AI-assisted development: built with Claude Code, with design and decisions documented in `docs/superpowers/`.
+  9. License, pointing to `LICENSE`.
+
+- [ ] **Step 6: Update `CLAUDE.md` and `SECURITY.md`**
+  - **`CLAUDE.md`:**
+    - npm commands and local preview;
+    - the module layout;
+    - the data files and slug ids;
     - WhatsApp-only checkout;
-    - the workflow pipeline;
-    - `connect-src 'self'`;
-    - the removal of the honeypot, cooldown and form validation.
+    - the workflow pipeline and that lint/format/type errors block deploys;
+    - security invariants: `buildElement`, catalog totals, `MAX_QTY`, the CSP with `connect-src 'self'`;
+    - honeypot, cooldown and form validation removed;
+    - the repo's new URL.
+  - **`SECURITY.md`:** the new protections, photo-metadata handling (including the git-history caveat), and the GitHub Pages terms caveat for the pre-launch.
 
-    Keep the `innerHTML`, catalog-total, `MAX_QTY` and CSP rules.
-  - **`SECURITY.md`:** describe the new protections and the photo-metadata handling, including the git-history caveat.
+- [ ] **Step 7: Run everything**
 
-- [ ] **Step 2: Run everything**
+  Run: `npm run check && npm run build`
+  Expected: all pass.
 
-Run: `node --test tests/ && node scripts/validate-data.js && node scripts/build-site.js`
-Expected: all pass. Commit with `git commit -m "Update docs for JSON data, CMS and WhatsApp checkout"`.
+- [ ] **Step 8: Commit**
 
-- [ ] **Step 3: Open the pull request** from `docs/catalog-cms-design` (rename the branch to `feature/catalog-cms` first) to `main`, with the spec, the plan, and the test results in the body. The owner reviews and merges. **Do not merge it yourself.**
+```bash
+git add -A
+git commit -m "Rename repo URLs, add MIT license with reserved content, case-study README"
+```
 
-- [ ] **Step 4: Owner actions, requested in Spanish with exact click paths**
-  1. Install the Pages CMS GitHub App on `wilddobb11/test1` only, from `app.pagescms.org`.
-  2. Switch Pages to GitHub Actions. With the owner's OK, Claude runs `gh api -X PUT repos/wilddobb11/test1/pages -f build_type=workflow`.
+---
 
-  These happen before or right after the merge. Until Pages uses Actions, the merged site is served from the branch and works, but hidden products are not filtered and photos are not cleaned.
+### Task 9: Pull request, go-live, and end-to-end verification
 
-- [ ] **Step 5: Verify the live pipeline**
-  - The first workflow run after the merge succeeds, and `https://wilddobb11.github.io/test1/` shows 41 products, WhatsApp checkout and social icons.
-  - **Through Pages CMS, as the owner:**
-    1. Edit one product's price, save, and confirm the live site shows it within about 2 minutes.
-    2. Upload a phone photo with location data to a test product, and confirm the cleanup commit appears and the served image has no EXIF.
-    3. Set that test product hidden, and confirm it disappears from the live site and from the live `data/products.json`.
+- [ ] **Step 1: Open the pull request.** Rename the local branch to `feature/catalog-cms`, push it, and open a PR to `main` with the spec, the plan and the `npm run check` output in the body. The owner reviews and merges. **Do not merge it yourself.**
+
+- [ ] **Step 2: Owner actions, requested in Spanish with exact click paths**
+  1. Install the Pages CMS GitHub App on `wilddobb11/wild-inscription` only.
+  2. Approve Claude switching Pages to Actions with `gh api -X PUT repos/wilddobb11/wild-inscription/pages -f build_type=workflow`. Until then, the merged site is served from the branch: it works, but hidden products are not filtered and photos are not cleaned.
+
+- [ ] **Step 3: Verify the live pipeline**
+  - The first workflow run succeeds, and `https://wilddobb11.github.io/wild-inscription/` shows 41 products, WhatsApp checkout and social icons, with no console errors.
+  - **Through Pages CMS:**
+    1. Change a price; the live site shows it within about 2 minutes.
+    2. Upload a phone photo with location to a test product; the cleanup commit appears, and the served image has no EXIF.
+    3. Hide the test product; it disappears from the site and from the live `data/products.json`.
     4. Revert all of it.
-  - **Break the data on purpose:** give two products the same name through the CMS, and confirm the run fails, the site stays on the previous version, and an issue `La página no se publicó` appears with the Spanish message. Fix it, and confirm the next run deploys.
+  - **Break the data on purpose:** create a duplicate name through the CMS. The run fails, the site stays on the previous version, and an issue `La página no se publicó` appears with the Spanish message. Fix it, and the next run deploys.
 
-- [ ] **Step 6: Hand over.** Tell the owner, in Spanish, what is live, then ask for:
-  - the real contact data and social handles, entered through the CMS by the owner or the editor;
+- [ ] **Step 4: Hand over.** Tell the owner, in Spanish, what is live, then ask for:
+  - the real contact data and social handles;
   - new photos for the two katanas;
   - which prototypes to hide;
   - the editor's email, for the owner to invite.
 
-  Update the spec's Brainstorming record with the go-live outcome.
+  Append the go-live outcome to the spec's Brainstorming record.

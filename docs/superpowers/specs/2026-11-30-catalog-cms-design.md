@@ -1,7 +1,7 @@
 # Catalog editing without code, and WhatsApp checkout: design
 
 Date: 2026-11-30 (updated 2026-12-01)
-Status: approved by the owner on 2026-12-01; the "Code quality, portfolio and hosting phases" section added the same day awaits approval
+Status: approved by the owner on 2026-12-01, including the "Code quality, portfolio and hosting phases" section, repo name `wild-inscription` and the MIT-code/content-reserved license
 
 ## Intent
 
@@ -212,7 +212,7 @@ The code must therefore read as on par with current industry practice, not just 
 - **History:** git history is not rewritten. All commits from now on are in English.
 - **AI assistance is disclosed openly:** the README presents the project as AI-assisted development with documented design decisions. The owner should be able to explain any part, and Claude explains decisions as it builds.
 
-### Builder's calls (made by Claude, for the owner to correct)
+### Builder's calls (made by Claude, approved by the owner)
 
 - **ES modules:** they replace the global classic scripts. `index.html` loads one entry point with `<script type="module" src="js/main.js">`, which the `'self'` CSP allows. Layout, one responsibility per file:
 
@@ -488,6 +488,6 @@ Claude explained that a dev-only `package.json` keeps the published site depende
 
 **Owner:** option A.
 
-### 10. Still open
+### 10. Sign-off of the code-quality section (2026-12-01)
 
-- Owner sign-off of *Code quality, portfolio and hosting phases*, including the repo name and the license.
+Owner: yes to the section, the repo name `wild-inscription` and the license (MIT for code; photos, logo and brand reserved).
