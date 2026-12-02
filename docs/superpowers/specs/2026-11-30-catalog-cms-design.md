@@ -130,3 +130,119 @@ Editing `products.js` directly in GitHub's web editor was dismissed early: it is
 - The structure of the editor guide.
 - The commit message template for CMS saves.
 - Descriptive filenames for the 45 existing photos.
+
+## Brainstorming record
+
+How this design was reached, as questions and answers from the conversation with the owner on 2026-11-30. The conversation was in Spanish; this is an English summary. "Owner" is the site owner; "Claude" is the assistant.
+
+### 1. Starting point
+
+**What is the project meant to be?** (stated by the owner)
+A website for a 3D-printing store: a gallery, ordering, price quotes and contact. It will be in Spanish with prices in COP. The catalog will be updated over time, and the site will move to its own domain soon. It is a real store, not a test site.
+
+### 2. Review of the current site
+
+**Owner: "Read the current project and the page, and tell me what you think."**
+
+Claude's answer, in short:
+
+- **Strengths:**
+  - a professional, coherent look;
+  - ordering through WhatsApp suits a small Colombian store, with no server and no cost;
+  - the catalog is easy to maintain in one file;
+  - security is solid, the site loads fast, and SEO metadata is in place.
+- **What would hold back sales:**
+  1. The contact data are placeholders, so orders cannot reach the owner today.
+  2. Two katanas share the same photo.
+  3. Prototypes and test pieces are mixed into the catalog.
+  4. Quoting is weak: 9 of 41 products say "Consultar precio", and custom work is a free-text box only.
+  5. The gallery opens with realistic gun replicas while the brand presents itself as cosplay and fursuit. Ad platforms may also restrict weapon replicas.
+  6. Minor issues: home-made photos, workshop data (weight and print time) shown to customers, and a cart that is lost on reload.
+
+**Claude: "When someone lands on the page, what would you most like them to do?"**
+Open. The owner moved on to the code review, and this question remains unanswered. It matters for a later redesign: lead with the catalog and cart, with custom quotes, or with the portfolio.
+
+### 3. Review of the code
+
+**Owner: "Now, what do you think of the code itself?"**
+
+Claude's answer, in short:
+
+- **Good:**
+  - about 200 lines of dependency-free, readable JS;
+  - DOM built safely without `innerHTML`, and a strict CSP;
+  - decent basic accessibility;
+  - light, lazy-loaded images.
+- **Small faults:**
+  - The 30-second cooldown starts even when a popup blocker stops WhatsApp from opening.
+  - The lightbox does not manage keyboard focus.
+  - The honeypot and cooldown protect nothing, because the form sends nothing to a server.
+  - Outdated screenshots are published with the site, and some CSS rules are duplicated.
+- **Debt that shows as the catalog grows:**
+  - product ids depend on list order;
+  - photos are numbered (`01.jpg`…), which hides which photo belongs to which product;
+  - products are rendered only by JavaScript, so social previews and some search engines cannot see them;
+  - only the catalog is tested.
+
+**Claude: "Who will update the catalog day to day, and how comfortable is that person editing a code file?"**
+Owner: the idea is still very basic, but the catalog and site updates will probably be done by another person who does not know how to program.
+
+### 4. Choosing an approach
+
+**Owner: "What options and optimizations do you suggest?"**
+
+Claude laid out three approaches (see *Approaches considered*):
+
+- A. a visual editor (Pages CMS) on the current site;
+- B. Google Sheets as the catalog;
+- C. moving to a hosted store builder.
+
+Claude recommended A: it lets a non-programmer manage products and photos without paying or rebuilding what already works. Editing the code file in GitHub's web editor was ruled out as equally fragile. Improvements recommended under any approach:
+
+- fixed product ids;
+- descriptive photo names with automatic compression;
+- an automatic check before publishing.
+
+**Owner: "Detail what would happen with option A: what you would do and how it would work."**
+
+Claude described the result:
+
+- **The editor's day to day:** the editor is invited by email (no GitHub account needed), edits products and contact data in forms, and saves. The site updates within a couple of minutes.
+- **Behind the scenes:** an automatic check runs before publishing. If it fails, the site stays on the last good version and the owner is notified.
+- **Claude's work:**
+  - move the catalog and contact data out of code into data files;
+  - configure the editor, including a "visible in store" switch and a fixed category list;
+  - rename the photos;
+  - add the check-and-publish workflow;
+  - test everything before inviting anyone.
+- **Limits:**
+  - no human review before publishing;
+  - a future conflict with branch protection;
+  - drafts stay local to the editor's browser;
+  - reliance on a free external service, with the data staying in the repo;
+  - the editor's app gets write access to the repo.
+
+**Owner: "Yes, write the document."**
+
+### 5. Questions raised by the design review
+
+Before the document was handed over, a reviewer read it as a builder would. Claude settled the minor points itself:
+
+- **A failed save:** no automatic revert. Check messages are in Spanish and name the product and field, and the editor tells the owner if a change doesn't appear within 5 minutes.
+- **Upload formats:** JPG, PNG and WebP only. The phone browser converts iPhone HEIC photos to JPEG.
+
+Two questions went to the owner, and a third point needed the owner's sign-off:
+
+**Phone photos often carry GPS location, and the repo is public. Keep originals (and ask editors to disable location), or replace each upload with a cleaned, web-sized version?**
+Owner: replace each upload with a cleaned, web-sized version (option a). Claude checked the 45 existing photos, and none carry metadata.
+
+**Is hiding a product only about sold-out pieces, or also about keeping unreleased designs private?**
+Owner: only sold-out pieces.
+
+**Do you approve Claude's calls?** These include removing the honeypot and cooldown (and updating SECURITY.md and CLAUDE.md to match), slug ids, deploying with GitHub Actions, and allowing `connect-src 'self'` in the CSP.
+Owner: approved.
+
+### 6. Still open
+
+- The landing-page question from section 2.
+- Final sign-off of this document before the build plan is written.
