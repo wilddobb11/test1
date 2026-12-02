@@ -66,8 +66,16 @@ export function createStaticServer(rootDir) {
     }
     const contentType =
       CONTENT_TYPES[extname(filePath).toLowerCase()] ?? "application/octet-stream";
+    const stream = createReadStream(filePath);
+    stream.on("error", () => {
+      if (response.headersSent) {
+        response.destroy();
+      } else {
+        sendText(response, 500, "Internal error");
+      }
+    });
     response.writeHead(200, { "Content-Type": contentType });
-    createReadStream(filePath).pipe(response);
+    stream.pipe(response);
   });
 }
 

@@ -70,3 +70,17 @@ test("build copies only site files", () => {
     assert.equal(existsSync(join(outDir, present)), true, `${present} must be published`);
   }
 });
+
+test("build refuses output folders that would delete the repository", () => {
+  const { rootDir } = createFixtureRepository();
+  assert.throws(() => buildSite(rootDir, rootDir), /Refusing/);
+  assert.throws(() => buildSite(rootDir, dirname(rootDir)), /Refusing/);
+  assert.equal(existsSync(join(rootDir, "index.html")), true);
+});
+
+test("build removes stale files from the output folder", () => {
+  const { rootDir, outDir } = createFixtureRepository();
+  writeFixtureFile(outDir, "stale.txt", "old");
+  buildSite(rootDir, outDir);
+  assert.equal(existsSync(join(outDir, "stale.txt")), false);
+});
