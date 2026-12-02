@@ -3,7 +3,4 @@ _site/
 package-lock.json
 docs/superpowers/
 .superpowers/
-script.js
-style.css
-index.html
 *.md

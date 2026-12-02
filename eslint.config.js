@@ -3,7 +3,7 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["_site/", "node_modules/", ".superpowers/", "script.js"],
+    ignores: ["_site/", "node_modules/", ".superpowers/"],
   },
   js.configs.recommended,
   {
