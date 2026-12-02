@@ -26,6 +26,7 @@ content:
       - name: category
         label: Categoría
         type: select
+        required: true
         options:
           values:
             - Cosplay
@@ -42,7 +43,7 @@ content:
         label: Peso
         type: string
       - name: time
-        label: Tiempo de impresión
+        label: Tiempo de impresión (horas, ej. 9:30)
         type: string
       - name: images
         label: Fotos

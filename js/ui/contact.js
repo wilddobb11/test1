@@ -51,7 +51,9 @@ export function renderContact(settings, { contactEl, socialEls }) {
     buildCard(`mailto:${settings.email}`, "Correo", settings.email, false),
     buildCard("#contacto", "Ubicación", settings.city, false),
   );
-  for (const { network, handle } of settings.socials) {
+  // The CMS may drop the list when every network is deleted.
+  const socials = Array.isArray(settings.socials) ? settings.socials : [];
+  for (const { network, handle } of socials) {
     const networkInfo = NETWORKS.find((candidate) => candidate.id === network);
     const url = socialUrl(network, handle);
     if (!networkInfo || !url) {

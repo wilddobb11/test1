@@ -13,7 +13,7 @@ Esta guía es para quien actualiza los productos. No necesitas saber de programa
 1. Entra en **Productos** y pulsa **Añadir** (el botón con el signo +).
 2. Escribe el **Nombre** y elige la **Categoría**.
 3. En **Precio** escribe solo números, sin puntos ni signo de pesos (por ejemplo `42000`). Si lo dejas vacío, la tienda mostrará "Consultar precio".
-4. Si quieres, llena **Peso** y **Tiempo de impresión**.
+4. Si quieres, llena **Peso** y **Tiempo de impresión**. El tiempo va en horas, por ejemplo `9:30` o `4`; la tienda le agrega " h" sola.
 5. En **Fotos** pulsa para subir una o más fotos (hasta 8). La primera es la que se ve en la tienda.
 6. Pulsa **Guardar**.
 

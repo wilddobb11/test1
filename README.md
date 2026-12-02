@@ -89,4 +89,4 @@ This project was built with [Claude Code](https://claude.com/claude-code). The o
 
 ## License
 
-The source code is MIT licensed. The photos, logo, brand assets and the "Wild Inscription" name are not covered and remain all rights reserved. See [LICENSE](LICENSE).
+The source code is MIT licensed. The photos (including `docs/screenshots/`), the catalog content in `data/*.json`, the logo, brand assets and the "Wild Inscription" name are not covered and remain all rights reserved. See [LICENSE](LICENSE).

@@ -86,7 +86,8 @@ async function start() {
         requireElement("socialsContact"),
       ],
     });
-  } catch {
+  } catch (error) {
+    console.error(error);
     requireElement("loadError").hidden = false;
   }
 }

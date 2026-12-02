@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { isMainModule } from "./is-main-module.js";
 
 const PUBLISHED_PATHS = [
   "index.html",
@@ -56,7 +56,7 @@ export function buildSite(rootDir, outDir) {
   return { products: visibleProducts.length };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url, process.argv[1])) {
   const outDir = process.argv[2] ?? "_site";
   const { products } = buildSite(".", outDir);
   console.log(`Built ${outDir}: ${products} productos visibles`);

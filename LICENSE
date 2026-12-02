@@ -27,7 +27,9 @@ Content not covered by the MIT License
 The MIT License above applies to the source code only. It does NOT apply to
 the following, which are all rights reserved:
 
-- the photos in `img/`;
+- the photos in `img/` and the reserved product photos in `docs/screenshots/`;
+- the catalog content in `data/*.json` (product names and descriptions); the JSON structure
+  and the code that reads it remain MIT;
 - the logo and brand assets in `assets/`, except `assets/icons/`;
 - the name "Wild Inscription".
 

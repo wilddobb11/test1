@@ -13,7 +13,7 @@ export const NETWORKS = Object.freeze([
  *   whatsapp: string,
  *   email: string,
  *   city: string,
- *   socials: { network: string, handle: string }[]
+ *   socials?: { network: string, handle: string }[]
  * }} Settings
  */
 

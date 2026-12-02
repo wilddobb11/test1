@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { isMainModule } from "./is-main-module.js";
 import { CATEGORIES, normalizeImagePath, slugify } from "../js/catalog.js";
 import { NETWORKS } from "../js/social.js";
 
@@ -8,7 +8,7 @@ const NAME_MAX_LENGTH = 80;
 const IMAGE_PATH_PATTERN = /^img\/.+\.(jpe?g|png|webp)$/i;
 const WHATSAPP_PATTERN = /^\d{8,15}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const HANDLE_PATTERN = /^[A-Za-z0-9._-]{1,30}$/;
+const HANDLE_PATTERN = /^[A-Za-z0-9._-]{1,50}$/;
 
 /**
  * @param {unknown} value
@@ -46,8 +46,11 @@ function validateProduct(product, position, fileExists) {
   if (name.length > NAME_MAX_LENGTH) {
     messages.push(`${prefix} el nombre supera ${NAME_MAX_LENGTH} caracteres`);
   }
-  if (typeof product.category !== "string" || !CATEGORIES.includes(product.category)) {
-    messages.push(`${prefix} categoría desconocida "${product.category}"`);
+  const category = product.category;
+  if (category === undefined || category === null || String(category).trim() === "") {
+    messages.push(`${prefix} falta la categoría`);
+  } else if (typeof category !== "string" || !CATEGORIES.includes(category)) {
+    messages.push(`${prefix} categoría desconocida "${category}"`);
   }
   const price = product.price;
   if (!isEmptyPrice(price) && !(Number.isInteger(price) && /** @type {number} */ (price) > 0)) {
@@ -122,9 +125,10 @@ function validateSettings(settings) {
   if (typeof settings.email !== "string" || !EMAIL_PATTERN.test(settings.email)) {
     messages.push("Ajustes: el correo no es válido");
   }
-  if (typeof settings.city !== "string") {
+  if (typeof settings.city !== "string" || settings.city.trim() === "") {
     messages.push("Ajustes: falta la ciudad");
   }
+  // A missing or null list is valid: an editor may delete every network.
   const socials = settings.socials ?? [];
   if (!Array.isArray(socials)) {
     messages.push("Ajustes: las redes sociales deben ser una lista");
@@ -140,7 +144,7 @@ function validateSettings(settings) {
     }
     if (typeof handle !== "string" || !HANDLE_PATTERN.test(handle)) {
       messages.push(
-        `Ajustes: usuario de red social no válido "${handle}" (sin @, hasta 30 caracteres)`,
+        `Ajustes: usuario de red social no válido "${handle}" (sin @, hasta 50 caracteres)`,
       );
     }
   }
@@ -211,6 +215,6 @@ function runCli(rootDir) {
   return 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url, process.argv[1])) {
   process.exitCode = runCli(process.argv[2] ?? ".");
 }

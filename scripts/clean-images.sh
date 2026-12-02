@@ -18,7 +18,7 @@ needs_cleaning() {
 
 for file in "$dir"/*.jpg "$dir"/*.jpeg "$dir"/*.png "$dir"/*.webp; do
   if needs_cleaning "$file"; then
-    mogrify -auto-orient -strip -resize '1600x1600>' -quality 82 "$file"
+    mogrify -auto-orient -strip -resize '1600x1600>' -quality 82 -define png:exclude-chunks=date,time "$file"
     echo "cleaned: $file"
     cleaned=$((cleaned + 1))
   fi

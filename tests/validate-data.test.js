@@ -101,12 +101,6 @@ test("validates settings", () => {
   assert.equal(badNetwork.length, 1);
 });
 
-test("real data is valid", () => {
-  const products = JSON.parse(readFileSync("data/products.json", "utf8"));
-  const settings = JSON.parse(readFileSync("data/settings.json", "utf8"));
-  assert.deepEqual(validateData({ products, settings, fileExists: existsSync }), []);
-});
-
 test("pages config lists every category and network", { skip: !existsSync(".pages.yml") }, () => {
   const pagesConfig = readFileSync(".pages.yml", "utf8");
   for (const category of CATEGORIES) {
@@ -135,4 +129,42 @@ test("accepts uppercase image extensions from phone cameras", () => {
     (relativePath) => present.has(relativePath),
   );
   assert.deepEqual(messages, []);
+});
+
+test("reports a missing category differently from an unknown one", () => {
+  const withoutCategory = makeProduct();
+  delete withoutCategory.category;
+  assert.deepEqual(run([withoutCategory]), ['Producto "Katana morada": falta la categoría']);
+  assert.deepEqual(run([makeProduct({ category: "  " })]), [
+    'Producto "Katana morada": falta la categoría',
+  ]);
+  assert.deepEqual(run([makeProduct({ category: "Otra" })]), [
+    'Producto "Katana morada": categoría desconocida "Otra"',
+  ]);
+});
+
+test("accepts missing or null socials but rejects a non-list", () => {
+  /** @type {Record<string, unknown>} */
+  const withoutSocials = { ...VALID_SETTINGS };
+  delete withoutSocials.socials;
+  assert.deepEqual(run([makeProduct()], withoutSocials), []);
+  assert.deepEqual(run([makeProduct()], { ...VALID_SETTINGS, socials: null }), []);
+  const messages = run([makeProduct()], { ...VALID_SETTINGS, socials: "instagram" });
+  assert.deepEqual(messages, ["Ajustes: las redes sociales deben ser una lista"]);
+});
+
+test("rejects an empty or blank city", () => {
+  for (const city of ["", "   ", undefined]) {
+    const messages = run([makeProduct()], { ...VALID_SETTINGS, city });
+    assert.deepEqual(messages, ["Ajustes: falta la ciudad"]);
+  }
+});
+
+test("accepts handles up to 50 characters and rejects longer ones", () => {
+  /** @param {string} handle */
+  const settingsWith = (handle) => ({ ...VALID_SETTINGS, socials: [{ network: "x", handle }] });
+  assert.deepEqual(run([makeProduct()], settingsWith("a".repeat(50))), []);
+  const messages = run([makeProduct()], settingsWith("a".repeat(51)));
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /hasta 50 caracteres/);
 });

@@ -9,15 +9,17 @@ concurrency:
   group: deploy
   cancel-in-progress: false
 
+# Each job asks for the minimum it needs.
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-  issues: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push cleaned photos
+      issues: write # report failures
+      pages: read # actions/configure-pages reads the Pages settings
     steps:
       - uses: actions/checkout@v4
 
@@ -49,7 +51,16 @@ jobs:
             git push
           fi
 
+      # Runs first on its own so a data error can be quoted in plain Spanish.
+      - name: Validate data
+        id: validate
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run validate 2>&1 | tee validate.txt
+
       - name: Check
+        id: check
         shell: bash
         run: |
           set -o pipefail
@@ -68,16 +79,27 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create deploy-failure --color B60205 \
             --description "The site deploy failed" 2>/dev/null || true
-          if [ -f check.txt ]; then
+          if [ "$VALIDATE_OUTCOME" = failure ] && [ -s validate.txt ]; then
+            heading="Problemas en los datos:"
+            details="$(cat validate.txt)"
+          elif [ "$CHECK_OUTCOME" = failure ] && [ -s check.txt ]; then
+            heading="Últimas líneas de la revisión:"
             details="$(tail -n 50 check.txt)"
+          elif [ "$CHECK_OUTCOME" = success ]; then
+            heading="La revisión pasó; falló un paso posterior (build o publicación). Ver el registro:"
+            details="$RUN_URL"
           else
-            details="No check output: the run failed before the checks. See the run log."
+            heading="Falló antes de la revisión. Ver el registro:"
+            details="$RUN_URL"
           fi
-          printf 'Run: %s\n\nLast lines of the checks:\n\n```\n%s\n```\n' "$RUN_URL" "$details" > report.md
+          # A ~~~~ fence cannot be closed by backticks that appear in the data.
+          printf 'Run: %s\n\n%s\n\n~~~~\n%s\n~~~~\n' "$RUN_URL" "$heading" "$details" > report.md
           issue="$(gh issue list --label deploy-failure --state open --limit 1 --json number --jq '.[0].number // empty')"
           if [ -n "$issue" ]; then
             gh issue comment "$issue" --body-file report.md
@@ -88,6 +110,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

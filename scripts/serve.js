@@ -1,7 +1,7 @@
 import { createReadStream, statSync } from "node:fs";
 import http from "node:http";
 import { extname, join, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { isMainModule } from "./is-main-module.js";
 
 const DEFAULT_PORT = 8000;
 
@@ -79,7 +79,7 @@ export function createStaticServer(rootDir) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url, process.argv[1])) {
   const rootDir = resolve(process.argv[2] ?? ".");
   const port = Number(process.env.PORT ?? DEFAULT_PORT);
   createStaticServer(rootDir).listen(port, () => {
