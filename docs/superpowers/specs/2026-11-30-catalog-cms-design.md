@@ -1,7 +1,7 @@
 # Catalog editing without code, and WhatsApp checkout: design
 
 Date: 2026-11-30 (updated 2026-12-01)
-Status: approved by the owner on 2026-12-01
+Status: approved by the owner on 2026-12-01; the "Code quality, portfolio and hosting phases" section added the same day awaits approval
 
 ## Intent
 
@@ -140,7 +140,7 @@ Editing `products.js` directly in GitHub's web editor was dismissed early: it is
 
 ## Constraints
 
-- **Static hosting:** GitHub Pages, no server code.
+- **Static hosting:** GitHub Pages for the pre-launch, then Cloudflare Pages (see *Code quality, portfolio and hosting phases*). No server code.
 - **CSP:** stays `'self'`-only. No third-party origins.
 - **Repo access:** the repo is public, and the Pages CMS GitHub App needs contents write access. The workflow also needs `contents: write` for the photo-cleanup commit, plus `issues: write`.
 - **Photos in git history:** an uploaded photo exists in git history, metadata included, between the upload commit and the cleanup commit, and it stays in history afterwards. The cleanup keeps metadata out of the current files and the published site, but not out of history. This is accepted; rewriting history on every upload is not worth it.
@@ -165,6 +165,110 @@ Editing `products.js` directly in GitHub's web editor was dismissed early: it is
 - The structure of the editor guide.
 - The commit message template for CMS saves.
 - Descriptive filenames for the 45 existing photos.
+
+## Code quality, portfolio and hosting phases (added 2026-12-01)
+
+### Why
+
+The project serves two purposes:
+
+- it is the real store;
+- it is the owner's showcase when selling websites to clients or applying for web-development work.
+
+The two audiences look at different things:
+
+- **Clients** judge the live result: mobile, speed, search presence, a custom domain.
+- **Programmers and employers** open the repo and judge readability, standard tooling, tests, history, and whether the owner can explain the decisions.
+
+The code must therefore read as on par with current industry practice, not just work.
+
+### Phases (decided with the owner)
+
+1. **Pre-launch on GitHub Pages:** everything in this document, including the code-quality work below. GitHub Pages' terms disallow sites primarily for commercial transactions. The owner accepts that risk for a short pre-launch.
+2. **Launch:**
+   - move hosting to Cloudflare Pages (free, commercial use allowed, real HTTP security headers);
+   - connect the custom domain at the same time, so the store's address changes only once.
+
+   This is a separate later change: only the deploy step of the workflow changes, plus a `_headers` file.
+3. **Later, once the store is selling:** evaluate rebuilding with a static site generator such as Astro, so each product gets its own indexable page. Not in scope now.
+
+### Tooling approaches considered
+
+| Approach | Trade-offs | Verdict |
+|---|---|---|
+| **A. ESLint + Prettier** | The most widely used JavaScript linter and formatter, recognized instantly by evaluators; two tools to configure | **Picked by the owner** |
+| B. Biome | One fast tool for both, but less widely recognized | Rejected |
+| C. No `package.json`, tools run ad hoc in CI | Unusual and not reproducible | Rejected |
+
+### Decided with the owner
+
+- **Dev-only tooling:** a `package.json` for development tooling only (ESLint, Prettier). The published site keeps zero runtime dependencies. This replaces the earlier "no `package.json`" rule.
+- **The evaluator findings get fixed:**
+  - compact style and one-letter names;
+  - one large block of code;
+  - missing standard tooling;
+  - weak first impression of the repo (name, loose screenshots, no `.gitignore`, no license);
+  - Spanish identifiers.
+- **History:** git history is not rewritten. All commits from now on are in English.
+- **AI assistance is disclosed openly:** the README presents the project as AI-assisted development with documented design decisions. The owner should be able to explain any part, and Claude explains decisions as it builds.
+
+### Builder's calls (made by Claude, for the owner to correct)
+
+- **ES modules:** they replace the global classic scripts. `index.html` loads one entry point with `<script type="module" src="js/main.js">`, which the `'self'` CSP allows. Layout, one responsibility per file:
+
+  | File | Responsibility |
+  |---|---|
+  | `js/catalog.js` | categories, slugs, preparing the catalog |
+  | `js/cart.js` | quantity limit and totals |
+  | `js/order-message.js` | notes cleanup, the WhatsApp message and URL |
+  | `js/format.js` | COP formatting |
+  | `js/social.js` | networks and profile URLs |
+  | `js/dom.js` | the `el()` helper |
+  | `js/ui/gallery.js` | gallery and filters |
+  | `js/ui/lightbox.js` | photo viewer |
+  | `js/ui/cart-view.js` | cart and buy button |
+  | `js/ui/contact.js` | contact section and social links |
+  | `js/main.js` | loads the data and wires everything together |
+
+  Node scripts and tests use the same modules, so the category list has one source (`js/catalog.js`).
+- **`package.json`:**
+  - `"private": true`, `"type": "module"`, `engines.node >= 22`;
+  - devDependencies: `eslint`, `@eslint/js`, `globals`, `prettier`, `typescript`. The lockfile is committed.
+  - Scripts:
+    - `test` (`node --test`)
+    - `lint`
+    - `format` / `format:check`
+    - `typecheck`
+    - `validate` (data check)
+    - `build`
+    - `check` (all of the above except `format` and `build`)
+- **ESLint:** flat config (`eslint.config.js`) with the recommended rules, plus:
+  - `eqeqeq`;
+  - `prefer-const`;
+  - `no-unused-expressions`, which forbids ternaries used as statements;
+  - `id-length` with a minimum of 2, exceptions for `_` and `i`.
+
+  Browser globals apply to `js/`, Node globals to `scripts/` and `tests/`.
+- **Prettier:** default settings, except `printWidth: 100`.
+- **Types:** JSDoc type annotations on every exported function and on the data shapes (`Product`, `Settings`). TypeScript checks them with `checkJs` and `noEmit` from a `jsconfig.json`. The project is not converted to TypeScript.
+- **Workflow:** runs `npm ci` and `npm run check` before validating and building. Formatting or lint errors block a deploy, like data errors. Pages CMS edits only touch JSON, which Prettier ignores (`.prettierignore` lists `data/`), so the editor cannot trip the formatter.
+- **Repo hygiene:**
+  - `.gitignore` (`node_modules/`, `_site/`);
+  - `.editorconfig`;
+  - `.gitattributes` (LF line endings);
+  - the loose `vista-*.png` screenshots are deleted, and fresh screenshots live in `docs/screenshots/`.
+
+  The build copies only site files, so none of the tooling files are published.
+- **README:** in English, written as a case study:
+  - what it is, with the live link and screenshots;
+  - features;
+  - an architecture sketch;
+  - key decisions and trade-offs, linking to the specs;
+  - how to run and test it;
+  - the AI-assisted development note;
+  - the license.
+- **Repo rename:** do it now, before the pre-launch, so the public address changes only once more (at the custom-domain launch). The proposed name is `wild-inscription`. GitHub redirects the old repo URL, but the Pages address changes to `wilddobb11.github.io/wild-inscription/`, so the canonical, Open Graph, `sitemap.xml` and `robots.txt` URLs are updated with it.
+- **License:** MIT for the code. Photos, logo and the brand are excluded and stay all rights reserved, stated in `LICENSE` and the README. This shows the code openly to evaluators without giving away the store's content.
 
 ## Brainstorming record
 
@@ -325,3 +429,65 @@ Claude explained that, today, the customer must type a name and a WhatsApp numbe
 ### 8. Sign-off (2026-12-01)
 
 The owner approved this document by starting the build plan. The plan is at `docs/superpowers/plans/2026-12-01-catalog-cms-whatsapp-checkout.md`.
+
+### 9. Code quality, architecture and purpose (2026-12-01)
+
+**Owner: "How on par is the code with what the international market uses? Does it look professional and understandable to programmers who might evaluate it?"**
+
+Claude's answer, in short:
+
+- **Above average:** security, simplicity and the design process.
+- **What an evaluator would flag:**
+  - a compact style with one-letter names;
+  - everything in one block, with no modules;
+  - no linter, formatter or CI;
+  - the repo's first impression (named `test1`, loose screenshots, no `.gitignore` or license, mixed-language history);
+  - Spanish identifiers.
+- **AI authorship:** the commits disclose it, so evaluators will expect the owner to explain each decision.
+
+**Owner: "Is the architecture on par with today's market?"**
+
+Claude's answer, in short:
+
+- **On par:** the static site plus data files plus a git-based editor plus automatic deploys is a modern, recognized pattern. No database is the right call at this size, and WhatsApp checkout is standard practice in Latin America.
+- **Behind:**
+  1. GitHub Pages' terms disallow sites primarily for commercial transactions, and it cannot set real security headers. Cloudflare Pages or Netlify are the usual choice for businesses.
+  2. Rendering the catalog in the browser is less common now than generating HTML per product (for example with Astro).
+- **Not recommended:** a heavy framework such as React or Next.js.
+
+**Claude: "Who would those programmers be, and why would they evaluate your code?"**
+Owner: from a commercial point of view, any programmer evaluating how well the owner builds websites, whether to sell the website or to get hired to build websites.
+
+**Claude's playback:** two audiences, clients (the live result) and programmers or employers (the repo). Claude proposed:
+
+- renaming the repo;
+- a case-study README;
+- readable modular code with standard tooling;
+- moving hosting to Cloudflare with the custom domain;
+- disclosing AI assistance openly.
+
+Claude then asked which weighs more if they conflict, launching soon or maximum portfolio polish.
+
+**Owner: "I like that approach, but can we pre-launch on GitHub Pages and move to Cloudflare or another host later?"**
+Claude:
+
+- **Yes, technically easy:** the deploy step is decoupled from the build, paths are relative, and Pages CMS doesn't depend on the host.
+- **The risk:** the pre-launch still breaches GitHub Pages' terms. The risk is low for a few weeks, but real.
+- **Domain timing:** connect the custom domain only when moving to Cloudflare, so the address changes once.
+- **Proposed phases:** pre-launch on GitHub Pages with the code-quality work; launch on Cloudflare with the domain; later, evaluate Astro.
+
+**Owner:** yes to the phases, and fix the linter/formatter and everything an evaluator would flag.
+
+**Claude laid out the tooling approaches:**
+
+- A. ESLint + Prettier (recommended);
+- B. Biome;
+- C. no `package.json` (dismissed).
+
+Claude explained that a dev-only `package.json` keeps the published site dependency-free.
+
+**Owner:** option A.
+
+### 10. Still open
+
+- Owner sign-off of *Code quality, portfolio and hosting phases*, including the repo name and the license.
