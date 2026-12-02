@@ -5,7 +5,7 @@ Esta guía es para quien actualiza los productos. No necesitas saber de programa
 ## 1. Entrar por primera vez
 
 1. Abre el correo de invitación que te llegó y pulsa el enlace.
-2. Inicia sesión con tu cuenta (te la pedirá la primera vez).
+2. Inicia sesión con el mismo correo en el que recibiste la invitación. No necesitas una cuenta de GitHub.
 3. Verás dos secciones: **Productos** y **Contacto y redes**.
 
 ## 2. Agregar un producto
