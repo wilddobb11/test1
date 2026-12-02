@@ -1,0 +1,96 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install ImageMagick if missing
+        run: |
+          if ! command -v mogrify >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+
+      - name: Clean photos
+        run: bash scripts/clean-images.sh img
+
+      - name: Commit cleaned photos
+        run: |
+          if [ -n "$(git status --porcelain img)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add img
+            git commit -m "Clean uploaded photos (metadata stripped, resized)"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Check
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run check 2>&1 | tee check.txt
+
+      - run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Report failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create deploy-failure --color B60205 \
+            --description "The site deploy failed" 2>/dev/null || true
+          if [ -f check.txt ]; then
+            details="$(tail -n 50 check.txt)"
+          else
+            details="No check output: the run failed before the checks. See the run log."
+          fi
+          printf 'Run: %s\n\nLast lines of the checks:\n\n```\n%s\n```\n' "$RUN_URL" "$details" > report.md
+          issue="$(gh issue list --label deploy-failure --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file report.md
+          else
+            gh issue create --title "La página no se publicó" --label deploy-failure --body-file report.md
+          fi
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
