@@ -4,7 +4,7 @@ Guidance for Claude Code (claude.ai/code) in this repository.
 
 ## Project
 
-Website for **Wild Inscription**, a real 3D-printing store. Customer-facing text is Spanish and prices are integer COP. Repo: `wilddobb11/wild-inscription`, published at `https://wilddobb11.github.io/wild-inscription/` (pre-launch; a custom domain and a move to Cloudflare Pages are planned). Code, comments, commits and developer docs are English; customer copy, Pages CMS labels and `docs/editor-guide.md` are Spanish. Design rationale is in `docs/superpowers/specs/`.
+Website for **Wild Inscription**, a real 3D-printing store. Customer-facing text is Spanish and prices are integer COP. Repo: `wilddobb11/wild-inscription`, published at `https://wilddobb11.github.io/wild-inscription/` (pre-launch; a custom domain and a move to Cloudflare Pages are planned). Code, comments, commits and developer docs are English; customer copy, Pages CMS labels and `docs/editor-guide.md` are Spanish. Design rationale is in `docs/superpowers/specs/`. Current status, pending work and setup on a new machine: `docs/project-status.md`.
 
 ## Commands
 
