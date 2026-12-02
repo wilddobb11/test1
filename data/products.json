@@ -13,7 +13,7 @@
   {
     "name": "Pistola Desert Eagle",
     "category": "Cosplay",
-    "price": 68000,
+    "price": 70000,
     "weight": "216.01 g",
     "time": "9:30",
     "images": [
@@ -47,7 +47,6 @@
   {
     "name": "Pistola de dardos (prototipo)",
     "category": "Cosplay",
-    "price": null,
     "images": [
       "img/pistola-de-dardos-prototipo-1.jpg"
     ],
@@ -111,7 +110,6 @@
   {
     "name": "Espada WoW",
     "category": "Katanas y espadas",
-    "price": null,
     "images": [
       "img/espada-wow-1.jpg"
     ],
@@ -120,7 +118,6 @@
   {
     "name": "Espadas Genshin Impact (Skirk)",
     "category": "Katanas y espadas",
-    "price": null,
     "images": [
       "img/espadas-genshin-impact-skirk-1.jpg",
       "img/espadas-genshin-impact-skirk-2.jpg"
@@ -218,7 +215,6 @@
   {
     "name": "Aretes para fursuit head",
     "category": "Accesorios",
-    "price": null,
     "images": [
       "img/aretes-para-fursuit-head-1.jpg",
       "img/aretes-para-fursuit-head-2.jpg"
@@ -308,7 +304,6 @@
   {
     "name": "Guardián articulado (prueba)",
     "category": "Figuras",
-    "price": null,
     "images": [
       "img/guardian-articulado-prueba-1.jpg"
     ],
@@ -317,7 +312,6 @@
   {
     "name": "Robot promocional impresora A1",
     "category": "Figuras",
-    "price": null,
     "images": [
       "img/robot-promocional-impresora-a1-1.jpg"
     ],
@@ -370,7 +364,6 @@
   {
     "name": "Aretes",
     "category": "Accesorios",
-    "price": null,
     "images": [
       "img/aretes-1.jpg",
       "img/aretes-2.jpg"
@@ -425,7 +418,6 @@
   {
     "name": "Arte personalizado",
     "category": "Hogar y escritorio",
-    "price": null,
     "images": [
       "img/arte-personalizado-1.jpg"
     ],
