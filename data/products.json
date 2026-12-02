@@ -1,0 +1,434 @@
+[
+  {
+    "name": "Pistola para cosplay",
+    "category": "Cosplay",
+    "price": 68000,
+    "weight": "216.01 g",
+    "time": "9:30",
+    "images": [
+      "img/pistola-para-cosplay-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Pistola Desert Eagle",
+    "category": "Cosplay",
+    "price": 68000,
+    "weight": "216.01 g",
+    "time": "9:30",
+    "images": [
+      "img/pistola-desert-eagle-1.jpg",
+      "img/pistola-desert-eagle-2.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Pistola Resident Evil Requiem",
+    "category": "Cosplay",
+    "price": 140000,
+    "weight": "372.55 g",
+    "time": "19:24",
+    "images": [
+      "img/pistola-resident-evil-requiem-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Rifle Helldivers 2",
+    "category": "Cosplay",
+    "price": 340000,
+    "weight": "1191.47 g",
+    "time": "47:27",
+    "images": [
+      "img/rifle-helldivers-2-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Pistola de dardos (prototipo)",
+    "category": "Cosplay",
+    "price": null,
+    "images": [
+      "img/pistola-de-dardos-prototipo-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Sable de luz Obi-Wan",
+    "category": "Cosplay",
+    "price": 48000,
+    "weight": "131.33 g",
+    "time": "8:00",
+    "images": [
+      "img/sable-de-luz-obi-wan-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Katana negra",
+    "category": "Katanas y espadas",
+    "price": 33000,
+    "weight": "112.47 g",
+    "time": "5:00",
+    "images": [
+      "img/katana-negra-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Katana morada",
+    "category": "Katanas y espadas",
+    "price": 42000,
+    "weight": "134.02 g",
+    "time": "6:06",
+    "images": [
+      "img/katana-negra-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Katana bicolor escalada",
+    "category": "Katanas y espadas",
+    "price": 67000,
+    "weight": "298.91 g",
+    "time": "7:53",
+    "images": [
+      "img/katana-bicolor-escalada-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Katana Kimetsu no Yaiba",
+    "category": "Katanas y espadas",
+    "price": 120000,
+    "weight": "283.83 g",
+    "time": "18:39",
+    "images": [
+      "img/katana-kimetsu-no-yaiba-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Espada WoW",
+    "category": "Katanas y espadas",
+    "price": null,
+    "images": [
+      "img/espada-wow-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Espadas Genshin Impact (Skirk)",
+    "category": "Katanas y espadas",
+    "price": null,
+    "images": [
+      "img/espadas-genshin-impact-skirk-1.jpg",
+      "img/espadas-genshin-impact-skirk-2.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Fursuit head base",
+    "category": "Fursuit",
+    "price": 200000,
+    "weight": "330.67 g",
+    "time": "30:12",
+    "images": [
+      "img/fursuit-head-base-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Orejas fursuit head",
+    "category": "Fursuit",
+    "price": 80000,
+    "weight": "145.93 g",
+    "time": "12:39",
+    "images": [
+      "img/orejas-fursuit-head-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Ojos fursuit",
+    "category": "Fursuit",
+    "price": 8000,
+    "weight": "23.14 g",
+    "time": "1:10",
+    "images": [
+      "img/ojos-fursuit-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Malla para los ojos de fursuit",
+    "category": "Fursuit",
+    "price": 4000,
+    "weight": "5.10 g",
+    "time": "0:40",
+    "images": [
+      "img/malla-para-los-ojos-de-fursuit-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Dientes fursuit head",
+    "category": "Fursuit",
+    "price": 8000,
+    "weight": "14.75 g",
+    "time": "1:11",
+    "images": [
+      "img/dientes-fursuit-head-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Fursuit strap",
+    "category": "Fursuit",
+    "price": 13000,
+    "weight": "25.07 g",
+    "time": "1:57",
+    "images": [
+      "img/fursuit-strap-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Fursuit hinge V",
+    "category": "Fursuit",
+    "price": 14000,
+    "weight": "31.86 g",
+    "time": "1:50",
+    "images": [
+      "img/fursuit-hinge-v-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Feet paw con garras extraíbles",
+    "category": "Fursuit",
+    "price": 260000,
+    "weight": "897.64 g",
+    "time": "25:48",
+    "images": [
+      "img/feet-paw-con-garras-extraibles-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Aretes para fursuit head",
+    "category": "Accesorios",
+    "price": null,
+    "images": [
+      "img/aretes-para-fursuit-head-1.jpg",
+      "img/aretes-para-fursuit-head-2.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Llaveros (espirales)",
+    "category": "Llaveros",
+    "price": 6000,
+    "images": [
+      "img/llaveros-espirales-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Llaveros (gatitos)",
+    "category": "Llaveros",
+    "price": 6000,
+    "images": [
+      "img/llaveros-gatitos-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Llaveros (patitas)",
+    "category": "Llaveros",
+    "price": 6000,
+    "images": [
+      "img/llaveros-patitas-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Llavero entrelazado",
+    "category": "Llaveros",
+    "price": 15000,
+    "weight": "32.55 g",
+    "time": "2:28",
+    "images": [
+      "img/llavero-entrelazado-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Llavero antiestrés",
+    "category": "Llaveros",
+    "price": 13000,
+    "weight": "24.39 g",
+    "time": "1:56",
+    "images": [
+      "img/llavero-antiestres-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Pruebas de llaveros",
+    "category": "Llaveros",
+    "price": 6000,
+    "images": [
+      "img/pruebas-de-llaveros-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Dragón articulado",
+    "category": "Figuras",
+    "price": 30000,
+    "weight": "57.98 g",
+    "time": "5:06",
+    "images": [
+      "img/dragon-articulado-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Dinosaurio esqueleto",
+    "category": "Figuras",
+    "price": 20000,
+    "weight": "39.86 g",
+    "time": "2:52",
+    "images": [
+      "img/dinosaurio-esqueleto-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Guardián articulado (prueba)",
+    "category": "Figuras",
+    "price": null,
+    "images": [
+      "img/guardian-articulado-prueba-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Robot promocional impresora A1",
+    "category": "Figuras",
+    "price": null,
+    "images": [
+      "img/robot-promocional-impresora-a1-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Mecha",
+    "category": "Figuras",
+    "price": 55000,
+    "weight": "124.30 g",
+    "time": "8:33",
+    "images": [
+      "img/mecha-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Casco Rey Exánime",
+    "category": "Cosplay",
+    "price": 300000,
+    "weight": "725.16 g",
+    "time": "46:47",
+    "images": [
+      "img/casco-rey-exanime-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Anillo Noctis",
+    "category": "Accesorios",
+    "price": 7000,
+    "weight": "4.20 g",
+    "time": "1:23",
+    "images": [
+      "img/anillo-noctis-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Collar de puntas",
+    "category": "Accesorios",
+    "price": 64000,
+    "weight": "221.91 g",
+    "time": "9:03",
+    "images": [
+      "img/collar-de-puntas-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Aretes",
+    "category": "Accesorios",
+    "price": null,
+    "images": [
+      "img/aretes-1.jpg",
+      "img/aretes-2.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Soporte para diadema",
+    "category": "Hogar y escritorio",
+    "price": 26000,
+    "weight": "99.00 g",
+    "time": "3:42",
+    "images": [
+      "img/soporte-para-diadema-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Torre de dados Smash",
+    "category": "Hogar y escritorio",
+    "price": 74000,
+    "weight": "278.23 g",
+    "time": "10:41",
+    "images": [
+      "img/torre-de-dados-smash-1.jpg",
+      "img/torre-de-dados-smash-2.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Caja de cartas movible",
+    "category": "Hogar y escritorio",
+    "price": 110000,
+    "weight": "398.15 g",
+    "time": "13:17",
+    "images": [
+      "img/caja-de-cartas-movible-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Posavasos",
+    "category": "Hogar y escritorio",
+    "price": 10000,
+    "weight": "23.04 g",
+    "time": "1:18",
+    "images": [
+      "img/posavasos-1.jpg"
+    ],
+    "visible": true
+  },
+  {
+    "name": "Arte personalizado",
+    "category": "Hogar y escritorio",
+    "price": null,
+    "images": [
+      "img/arte-personalizado-1.jpg"
+    ],
+    "visible": true
+  }
+]

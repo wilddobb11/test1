@@ -1,0 +1,27 @@
+{
+  "name": "wild-inscription",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p jsconfig.json",
+    "validate": "node scripts/validate-data.js",
+    "serve": "node scripts/serve.js",
+    "build": "node scripts/build-site.js",
+    "check": "npm run validate && npm run lint && npm run format:check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}

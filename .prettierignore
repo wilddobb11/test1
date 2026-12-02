@@ -1,0 +1,6 @@
+data/
+_site/
+package-lock.json
+docs/superpowers/
+.superpowers/
+*.md

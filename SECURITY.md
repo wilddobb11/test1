@@ -1,24 +1,31 @@
 # Wild Inscription security
 
 ## What the site protects
-- **Immutable catalog:** `products.js` freezes the products (`Object.freeze`). The cart stores only `id → quantity`, and the total is always recomputed from the catalog, never from what the page displays.
-- **Input validation:**
-  - name: letters only;
-  - contact: an email in a strict format (no line breaks or double dots) or a phone number with 7–15 digits;
-  - length limits on fields, and a maximum quantity of 50 per product.
-- **Anti-XSS:** all content is inserted with `textContent`, never `innerHTML`.
-- **CSP:** only the site's own scripts and styles run. There are no external connections and no forms that send data to third parties.
-- **Anti-spam:** a honeypot field and a 30-second wait between orders.
-- **External links:** `noopener noreferrer`, and no Referer header is sent.
+- **Anti-XSS:** the DOM is built only through `buildElement()` or `textContent`, never `innerHTML`. Data from the JSON files is treated as untrusted text.
+- **Catalog-based totals:** the cart stores only `id → quantity`, and the total is always recomputed from the prepared catalog, never from what the page displays. Hidden products are removed from the deployed JSON and cannot be added to the cart.
+- **Limits:** a maximum quantity of 50 per product, and the order notes have control characters stripped and a 500-character limit.
+- **CSP:** `default-src 'none'` with scripts, styles and images from `'self'`, plus `connect-src 'self'` for loading the JSON files, `form-action 'none'`, `base-uri 'none'` and `object-src 'none'`. There are no third-party origins.
+- **External links:** `noopener noreferrer`.
+- **Validated data:** `npm run validate` rejects malformed products and settings (WhatsApp digits, email, social handles, image paths, duplicate slugs) before anything is deployed.
+
+The name, email and phone validation, the honeypot field and the 30-second cooldown were removed on purpose: checkout is WhatsApp-only and the page sends nothing to a server, so they protected nothing.
 
 ## Important limitation
-This is a static site, so a customer can modify the page in their browser's developer tools. For that reason, **the displayed price is only a reference and must be confirmed before producing or charging**. Verifying prices server-side would require a backend, for example a serverless function with its own catalog.
+This is a static site, so a customer can modify the page in their browser's developer tools. For that reason, **the displayed price is only a reference and must be confirmed before producing or charging** (the WhatsApp conversation is where that happens). Verifying prices server-side would require a backend.
+
+## Photo metadata
+Uploaded photos can carry GPS location and camera data. The deploy workflow auto-orients every photo, strips all metadata, limits the long side to 1600 px and recompresses it, then commits the cleaned file with the same name, so the current files and the published site contain no metadata.
+
+**Git-history caveat:** the original upload commit stays in the repository history (the repo is public), metadata included. Cleanup does not remove it, and history is not rewritten. Editors should turn off camera location before taking photos (see the editor guide).
+
+## Hosting caveat (pre-launch)
+The pre-launch runs on GitHub Pages, whose terms disallow sites primarily meant for commercial transactions. The owner accepts that risk for a short period; hosting moves to Cloudflare Pages at launch. GitHub Pages also cannot send real HTTP security headers, so the CSP is a `<meta>` tag (which cannot enforce `frame-ancestors`).
 
 ## Repository protection (configured on GitHub)
 1. Enable two-factor authentication on the account.
-2. Settings → Branches → add a rule for `main`: require pull requests, and block force-pushes and deletion.
-3. Settings → Code security: enable secret scanning alerts and Dependabot.
-4. Do not store keys or tokens in the repository (it is public).
+2. Enable secret scanning alerts and Dependabot under Settings → Code security.
+3. Do not store keys or tokens in the repository (it is public).
+4. If `main` later requires pull requests, add the Pages CMS GitHub App to the bypass list, or the editor cannot save.
 
 ## Tests
-`node tests/catalogo.test.js` checks that the catalog is frozen and free of duplicates, that prices are integers, and that every photo exists.
+`npm run check` runs ESLint, Prettier, the TypeScript check, the unit tests and the data validation. Lint, format and type errors block a deploy just like data errors.
