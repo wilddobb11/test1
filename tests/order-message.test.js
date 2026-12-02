@@ -61,3 +61,10 @@ test("cleanNotes strips control chars and truncates", () => {
   assert.equal(cleanNotes("a\u0007b\nc  "), "ab\nc");
   assert.equal(cleanNotes("x".repeat(600)).length, 500);
 });
+
+test("cleanNotes never splits an emoji at the limit", () => {
+  const notes = cleanNotes("x".repeat(499) + "🐉🐉");
+  assert.ok(Array.from(notes).length <= 500);
+  assert.doesNotThrow(() => whatsappUrl("573001234567", notes));
+  assert.equal(cleanNotes("x".repeat(498) + "  y"), "x".repeat(498));
+});

@@ -15,10 +15,9 @@ const UNPRICED_LABEL = "a cotizar";
  * @returns {string}
  */
 export function cleanNotes(text) {
-  return text
-    .replace(/[^\P{Cc}\n]/gu, "")
-    .trim()
-    .slice(0, NOTES_MAX);
+  const stripped = text.replace(/[^\P{Cc}\n]/gu, "").trim();
+  const codePoints = Array.from(stripped).slice(0, NOTES_MAX);
+  return codePoints.join("").trim();
 }
 
 /**
@@ -43,7 +42,7 @@ export function buildOrderMessage(cart, productsById, notes) {
       }
       messageLines.push(`- ${line.quantity} x ${line.name} (${priceLabel})`);
     }
-    if (total === 0) {
+    if (lines.every((line) => line.unitPrice === null)) {
       messageLines.push(`Total estimado: ${UNPRICED_LABEL}`);
     } else if (hasQuote) {
       messageLines.push(`Total estimado: ${formatCOP(total)} + piezas a cotizar`);
