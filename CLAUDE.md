@@ -11,7 +11,7 @@ It is a static, dependency-free site: plain HTML, CSS and JS, with no build step
 ## Commands
 
 - View the site: open `index.html` in a browser (no server needed).
-- Test: `node tests/catalogo.test.js` (the only test). It checks that the catalog is frozen, has no duplicate ids or names, uses positive-integer or `null` prices, and that every referenced `img/NN.jpg` exists. It exits with code 1 on failure. Run it after any change to `products.js` or `img/`.
+- Test: `node tests/catalogo.test.cjs` (the only test). It checks that the catalog is frozen, has no duplicate ids or names, uses positive-integer or `null` prices, and that every referenced `img/NN.jpg` exists. It exits with code 1 on failure. Run it after any change to `products.js` or `img/`.
 
 ## Architecture
 

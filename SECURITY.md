@@ -21,4 +21,4 @@ This is a static site, so a customer can modify the page in their browser's deve
 4. Do not store keys or tokens in the repository (it is public).
 
 ## Tests
-`node tests/catalogo.test.js` checks that the catalog is frozen and free of duplicates, that prices are integers, and that every photo exists.
+`node tests/catalogo.test.cjs` checks that the catalog is frozen and free of duplicates, that prices are integers, and that every photo exists.
