@@ -5,7 +5,7 @@ const WIDTHS = [320, 360, 390, 768, 1280];
 for (const width of WIDTHS) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.locator("#grid .card").first()).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -16,7 +16,7 @@ for (const width of WIDTHS) {
 
 test("primary tap targets are at least 44px on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/");
+  await page.goto("./");
   await page
     .locator("#grid .card")
     .first()
@@ -46,7 +46,7 @@ for (const width of [320, 360, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.locator("#grid .card").first()).toBeVisible();
     for (const [link, heading] of [
       ["Galería", "#galeria h2"],
@@ -66,7 +66,7 @@ for (const width of [320, 360, 390]) {
 }
 
 test("white text on accent buttons meets WCAG AA contrast (4.5:1)", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   const ratio = await page.evaluate(() => {
     /** @param {string} color */
     const channels = (color) => (color.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
@@ -118,7 +118,7 @@ test("cumulative layout shift stays under 0.1 while the data loads", async ({
     downloadThroughput: 200_000,
     uploadThroughput: 100_000,
   });
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator("#grid .card").first()).toBeVisible({ timeout: 30_000 });
   await page.waitForTimeout(1500);
   const shift = await page.evaluate(() => /** @type {any} */ (window).layoutShift);

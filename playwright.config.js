@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 8123;
+// Set BASE_URL (with a trailing slash) to run the same suite against a deployed site.
+const LIVE_URL = process.env.BASE_URL;
 
 export default defineConfig({
   testDir: "e2e",
@@ -9,7 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: LIVE_URL ?? `http://localhost:${PORT}/`,
     trace: "retain-on-failure",
   },
   projects: [
@@ -20,10 +22,12 @@ export default defineConfig({
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
     { name: "mobile-safari", use: { ...devices["iPhone 14"] } },
   ],
-  webServer: {
-    command: "npm run serve",
-    url: `http://localhost:${PORT}/`,
-    env: { PORT: String(PORT) },
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: LIVE_URL
+    ? undefined
+    : {
+        command: "npm run serve",
+        url: `http://localhost:${PORT}/`,
+        env: { PORT: String(PORT) },
+        reuseExistingServer: !process.env.CI,
+      },
 });

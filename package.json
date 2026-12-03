@@ -16,7 +16,8 @@
     "build": "node scripts/build-site.js",
     "check": "npm run validate && npm run lint && npm run format:check && npm run typecheck && npm test",
     "test:e2e": "playwright test",
-    "test:lighthouse": "npm run build && lhci autorun"
+    "test:lighthouse": "npm run build && lhci autorun",
+    "test:e2e:live": "playwright test --project=desktop --project=mobile-safari"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
