@@ -36,7 +36,7 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 | P1-2 | Browsers: Chrome and Safari on Android and iOS, plus desktop Chrome, Firefox, Edge. Watch `window.open` from a click (popup blockers), `wa.me` handoff to the app, and `toLocaleString("es-CO")`. | Manual (BrowserStack or real devices) | Gap |
 | P1-3 | Gallery: each category chip filters correctly, "Todos" resets, a category with no visible products disappears, the hidden prototype never renders, 42 cards perform well. | E2E | Covered (`e2e/gallery.spec.js`) |
 | P1-4 | Lightbox: open, close with button, Escape and backdrop; arrow keys and buttons step through photos; one-photo products hide the arrows; Tab stays trapped; focus returns to the opener. | E2E | Covered (`e2e/lightbox.spec.js`) |
-| P1-5 | Anchor navigation: the nav is `position: sticky` and there is no `scroll-margin-top`, so headings may land under the bar after clicking Galería, Pedidos or Contacto. Check on mobile. | E2E | Covered on desktop and mobile emulation; bug **not confirmed** (headings stay below the nav) |
+| P1-5 | Anchor navigation: the nav is `position: sticky` and there is no `scroll-margin-top`, so headings may land under the bar after clicking Galería, Pedidos or Contacto. Check on mobile. | E2E | Covered at 320, 360 and 390 px. Bug **confirmed on phones and fixed**: the nav wraps to three rows (about 141 px) but `scroll-padding-top` was 70 px |
 | P1-6 | Images: no broken paths, `alt` text present, lazy loading works, no layout shift. One 795 KB PNG (`img/imagen-2026-12-01-212644344.png`) was found in the folder listing; confirm it is a real product photo and that it was resized. | Script + manual | Gap |
 | P1-7 | Slow and flaky network: throttle to Slow 3G, block `data/settings.json` only (the page needs both JSON files). | E2E | Covered |
 
@@ -80,7 +80,7 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 
 - **Confirmed and fixed:** white-on-purple contrast was 4.23:1 (needs 4.5:1).
 - **Confirmed and fixed:** tap targets below 44 px on phones (chips 36 px, cards' buttons 35 px, cart buttons 28 px, nav links 23 px).
-- **Not confirmed:** headings hidden under the sticky nav after anchor clicks.
+- **Confirmed and fixed:** headings were hidden under the sticky nav after anchor clicks on phones. First judged not confirmed (the test passed at 412 px on Windows); the CI run on Linux, with wider fonts, failed it.
 - **Open:** confirm the real WhatsApp limit for long `wa.me` links; the largest realistic cart is 5.4k characters.
 - **Open:** `img/imagen-2026-12-01-212644344.png` has an auto-generated name and is 795 KB, much larger than the other photos.
 

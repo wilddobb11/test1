@@ -419,6 +419,11 @@ footer {
   }
   /* Social icons are added after the data loads: give them their own row up front so the nav
      does not grow and push the page down (layout shift). */
+  /* The nav wraps to up to three rows (about 141px). Sections have 3rem of top padding, so a scroll
+     padding of 110px keeps every anchored heading below the sticky bar. */
+  html {
+    scroll-padding-top: 110px;
+  }
   #socialsNav {
     flex-basis: 100%;
     min-height: 22px;

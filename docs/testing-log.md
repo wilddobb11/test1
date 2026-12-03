@@ -24,7 +24,7 @@ A dated record of the testing done on the site: what was run, what it found, wha
 | Resilience | banner on missing `products.json`, missing `settings.json` and invalid JSON; empty catalog; settings without socials; Slow-3G load | Pass |
 | Security | hostile product names render as text and execute nothing; CSP present and blocks inline script | Pass |
 | Layout | no horizontal overflow at 320, 360, 390, 768 and 1280 px | Pass |
-| Anchors | section headings are not hidden under the sticky nav | Pass (suspected bug not confirmed) |
+| Anchors | section headings are not hidden under the sticky nav | Passed at 412 px on Windows; failed later on narrow screens (see the 2026-12-03 CI entry) |
 
 **Bugs found and fixed:**
 
@@ -58,6 +58,16 @@ A dated record of the testing done on the site: what was run, what it found, wha
 - Automated axe scans do not catch focus management or screen reader behaviour; the keyboard tests cover the first, the second stays manual.
 
 **Not yet verified in the real pipeline:** the new `Quality` workflow (`.github/workflows/quality.yml`) has only been exercised locally. It needs the `workflow` token scope to be pushed, then its first run on a pull request.
+
+## 2026-12-03: first CI run of the Quality workflow (PR #15)
+
+**Result:** `audit` and `lighthouse` passed; `e2e` failed 1 of 82 tests on the Linux runner.
+
+**Bug found and fixed:** on phones the section heading was hidden under the sticky nav after clicking a nav link. The nav wraps to three rows (about 141 px) at 320 to 390 px, but `scroll-padding-top` was 70 px. The test had passed locally because it ran at 412 px on Windows fonts. Fixed with `scroll-padding-top: 110px` under 760 px, and the test now runs at 320, 360 and 390 px for all three nav links (it reproduces the bug locally).
+
+**Lesson:** a test that passes on one machine and viewport proves little for layout. CI on a different OS caught what local runs did not; keep layout tests at several widths.
+
+**After the fix:** 84 e2e tests passing.
 
 ## How to reproduce
 

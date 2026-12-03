@@ -41,25 +41,29 @@ test("primary tap targets are at least 44px on a phone", async ({ page }) => {
   expect(tooSmall).toEqual([]);
 });
 
-test("anchor navigation does not hide the section heading under the sticky nav", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.locator("#grid .card").first()).toBeVisible();
-  for (const [link, heading] of [
-    ["Galería", "#galeria h2"],
-    ["Contacto", "#contacto h2"],
-  ]) {
-    await page.locator(".nav nav").getByRole("link", { name: link }).click();
-    await page.waitForTimeout(600);
-    const { navBottom, headingTop } = await page.evaluate((selector) => {
-      const nav = document.querySelector(".nav")?.getBoundingClientRect();
-      const target = document.querySelector(selector)?.getBoundingClientRect();
-      return { navBottom: nav?.bottom ?? 0, headingTop: target?.top ?? 0 };
-    }, heading);
-    expect(headingTop, `${link} heading hidden under nav`).toBeGreaterThanOrEqual(navBottom);
-  }
-});
+for (const width of [320, 360, 390]) {
+  test(`anchor navigation keeps the section heading below the sticky nav at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("#grid .card").first()).toBeVisible();
+    for (const [link, heading] of [
+      ["Galería", "#galeria h2"],
+      ["Pedidos", "#pedido h2"],
+      ["Contacto", "#contacto h2"],
+    ]) {
+      await page.locator(".nav nav").getByRole("link", { name: link }).click();
+      await page.waitForTimeout(900);
+      const { navBottom, headingTop } = await page.evaluate((selector) => {
+        const nav = document.querySelector(".nav")?.getBoundingClientRect();
+        const target = document.querySelector(selector)?.getBoundingClientRect();
+        return { navBottom: nav?.bottom ?? 0, headingTop: target?.top ?? 0 };
+      }, heading);
+      expect(headingTop, `${link} heading hidden under nav`).toBeGreaterThanOrEqual(navBottom);
+    }
+  });
+}
 
 test("white text on accent buttons meets WCAG AA contrast (4.5:1)", async ({ page }) => {
   await page.goto("/");
