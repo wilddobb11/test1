@@ -1,6 +1,6 @@
 # Testing plan
 
-Created 2026-12-03 from a read of the whole repository. It lists what to test, in priority order, and what is already covered. Priorities are ranked by one question: what would cost the store a sale, expose a customer, or take the site down?
+Created 2026-12-03 from a read of the whole repository. Results of each round are recorded in [testing-log.md](testing-log.md). It lists what to test, in priority order, and what is already covered. Priorities are ranked by one question: what would cost the store a sale, expose a customer, or take the site down?
 
 Legend: **Covered** = an automated test already exists. **Gap** = nothing tests it today. Status column is updated as items are done.
 
