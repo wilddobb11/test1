@@ -69,12 +69,35 @@ A dated record of the testing done on the site: what was run, what it found, wha
 
 **After the fix:** 84 e2e tests passing.
 
+## 2026-12-03: full code re-review and gap filling (PR pending)
+
+**Method:** re-read every source file, script, workflow, the CMS config and the docs, listed what was still untested, and filled the gaps. ImageMagick and Node were installed in WSL (Ubuntu) to run the Linux-only photo test locally.
+
+**Result:** 42 unit tests (2 skip without ImageMagick on Windows, all run on Linux), 240 e2e tests passing across five browser profiles (10 skipped by design), lint, format and types clean.
+
+| Area | What is checked | Result |
+|---|---|---|
+| Browsers | the full e2e suite on Chromium, Firefox, WebKit (Safari engine), Pixel 7 and iPhone 14 profiles | Pass (CDP-only tests run on Chromium only) |
+| Photo cleanup | `clean-images.sh` on a JPEG with injected GPS EXIF: metadata removed, long side 1600 px, no upscaling, spaces and `.JPG` handled, idempotent | Pass on Linux |
+| Image hygiene | every catalog photo has no EXIF or XMP, long side at most 1600 px, at most 400 KB, and none is unused | Pass after fix |
+| Public URL | canonical, `og:url`, `og:image`, `twitter:image`, sitemap and robots agree | Pass |
+| Page integrity | every local reference in `index.html` exists and responds 200; hash links have targets; ids are unique; `lang` is `es` | Pass |
+| Links | external links use `noopener noreferrer`, only https or mailto; social icons appear in nav, contact and footer; contact cards use the configured data | Pass |
+| Secrets | regex scan of the whole git history for tokens, keys and private keys | Nothing found |
+| Node versions | `npm run check` on Node 22 and 24 in CI | Configured, first run on this PR |
+
+**Fixed:** `Lampara blanca` used a 795 KB PNG while every other photo is a JPEG of about 100 KB. It is now `img/lampara-blanca-1.jpg` (108 KB).
+
+**Added:** Dependabot (npm and GitHub Actions, weekly, grouped), and the Node 20 deprecation notices were removed by moving `actions/checkout` and `actions/setup-node` to v7 in both workflows. The Pages actions in `deploy.yml` are left for Dependabot to propose.
+
+**Not covered, by design:** `js/dom.js` and the UI modules have no unit tests because they need a DOM; the e2e suite exercises them in real browsers instead.
+
 ## How to reproduce
 
 ```bash
 npm ci
-npm run check            # data, lint, format, types, unit tests
-npx playwright install chromium   # first time only
+npm run check            # data, lint, format, types, unit tests (photo-cleanup test needs ImageMagick)
+npx playwright install chromium firefox webkit   # first time only
 npm run test:e2e         # browser tests, desktop and mobile
 npm run test:lighthouse  # build, then Lighthouse CI budgets
 ```

@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Dev-only tooling: one grouped pull request a week instead of one per package.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tooling:
+        patterns: ["*"]
+  # Keeps the workflow actions current (the Node 20 deprecation notices come from here).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

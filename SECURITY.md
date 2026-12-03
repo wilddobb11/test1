@@ -28,4 +28,6 @@ The pre-launch runs on GitHub Pages, whose terms disallow sites primarily meant 
 4. If `main` later requires pull requests, add the Pages CMS GitHub App to the bypass list, or the editor cannot save.
 
 ## Tests
-`npm run check` runs ESLint, Prettier, the TypeScript check, the unit tests and the data validation. Lint, format and type errors block a deploy just like data errors.
+`npm run check` runs ESLint, Prettier, the TypeScript check, the unit tests and the data validation. Lint, format and type errors block a deploy just like data errors. ESLint also bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `eval`, and a unit test fails if any published photo still carries EXIF or XMP metadata.
+
+Pull requests additionally run the Quality workflow: browser tests on Chromium, Firefox and WebKit, Lighthouse budgets, `npm audit` and the checks on Node 22 and 24. See `docs/testing-plan.md` and `docs/testing-log.md`.

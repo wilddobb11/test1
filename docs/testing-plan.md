@@ -33,11 +33,11 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 | # | Test | Type | Status |
 |---|---|---|---|
 | P1-1 | Mobile layout at 320, 360, 390, 768 px. The CSS has a single breakpoint (760 px); check overflow, tap target size (at least 44 px for `+`, `-`, chips, lightbox arrows) and the cart on a small screen. | E2E + manual | Overflow and tap targets covered and fixed (chips, buttons, cart buttons and nav links were 23 to 36 px). Lightbox arrows and a visual review on real devices remain |
-| P1-2 | Browsers: Chrome and Safari on Android and iOS, plus desktop Chrome, Firefox, Edge. Watch `window.open` from a click (popup blockers), `wa.me` handoff to the app, and `toLocaleString("es-CO")`. | Manual (BrowserStack or real devices) | Gap |
+| P1-2 | Browsers: Chrome and Safari on Android and iOS, plus desktop Chrome, Firefox, Edge. Watch `window.open` from a click (popup blockers), `wa.me` handoff to the app, and `toLocaleString("es-CO")`. | E2E + manual | Engines covered: the whole e2e suite runs on Chromium, Firefox, WebKit (Safari) and an iPhone 14 profile. Real Safari and Android devices, popup blockers and the WhatsApp app handoff stay manual |
 | P1-3 | Gallery: each category chip filters correctly, "Todos" resets, a category with no visible products disappears, the hidden prototype never renders, 42 cards perform well. | E2E | Covered (`e2e/gallery.spec.js`) |
 | P1-4 | Lightbox: open, close with button, Escape and backdrop; arrow keys and buttons step through photos; one-photo products hide the arrows; Tab stays trapped; focus returns to the opener. | E2E | Covered (`e2e/lightbox.spec.js`) |
 | P1-5 | Anchor navigation: the nav is `position: sticky` and there is no `scroll-margin-top`, so headings may land under the bar after clicking Galería, Pedidos or Contacto. Check on mobile. | E2E | Covered at 320, 360 and 390 px. Bug **confirmed on phones and fixed**: the nav wraps to three rows (about 141 px) but `scroll-padding-top` was 70 px |
-| P1-6 | Images: no broken paths, `alt` text present, lazy loading works, no layout shift. One 795 KB PNG (`img/imagen-2026-12-01-212644344.png`) was found in the folder listing; confirm it is a real product photo and that it was resized. | Script + manual | Gap |
+| P1-6 | Images: no broken paths, `alt` text present, lazy loading works, no layout shift. One 795 KB PNG (`img/imagen-2026-12-01-212644344.png`) was found in the folder listing; confirm it is a real product photo and that it was resized. | Script + unit | **Fixed**: the PNG (795 KB) became `img/lampara-blanca-1.jpg` (108 KB). A unit test now enforces no metadata, long side at most 1600 px and at most 400 KB per photo |
 | P1-7 | Slow and flaky network: throttle to Slow 3G, block `data/settings.json` only (the page needs both JSON files). | E2E | Covered |
 
 ## P2: accessibility, security, SEO, performance
@@ -50,18 +50,18 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 | P2-4 | XSS regression: product names, notes and handles containing `<script>`, quotes and `javascript:` text render as plain text. Confirm `innerHTML` is never used (add an ESLint rule `no-restricted-properties`). | E2E + lint | Covered: hostile names render as text, and ESLint now bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `eval` |
 | P2-5 | Contact rendering: bad or empty `settings.json` fields (empty socials, unknown network, long handle) do not break the page. | Unit/E2E | Covered in the validator; rendering is Gap |
 | P2-6 | Lighthouse (mobile): performance, accessibility, best practices, SEO. Targets: all at or above 90. | Lighthouse CI | Covered (`lighthouserc.json`, `npm run test:lighthouse`, runs in the Quality workflow). Local scores: accessibility 100, best practices 100, SEO 100, performance 90 or more after the layout-shift fix |
-| P2-7 | SEO and sharing: canonical, `og:*` and Twitter tags resolve (the image must be a public 1200x630 file), `sitemap.xml` and `robots.txt` correct, `lang="es"`. | Manual + validator | Gap |
-| P2-8 | Dependencies and secrets: `npm audit` clean (it is today), no secrets in history, Dependabot or a scheduled audit. | CLI | `npm audit --audit-level=high` now runs on every pull request (Quality workflow); history scan and Dependabot still open |
+| P2-7 | SEO and sharing: canonical, `og:*` and Twitter tags resolve (the image must be a public 1200x630 file), `sitemap.xml` and `robots.txt` correct, `lang="es"`. | Unit + E2E | Covered: the public URL is identical across `index.html`, sitemap and robots; the social image is 1200x630; every referenced asset exists and responds 200. Lighthouse SEO is 100 |
+| P2-8 | Dependencies and secrets: `npm audit` clean (it is today), no secrets in history, Dependabot or a scheduled audit. | CLI | `npm audit --audit-level=high` runs on every pull request. Dependabot is configured (npm and GitHub Actions, weekly). A regex scan of the full git history found no tokens, keys or secrets |
 
 ## P3: maintainability and the editing flow
 
 | # | Test | Type | Status |
 |---|---|---|---|
 | P3-1 | Pages CMS round trip with the real editor: add, edit, reorder, hide, delete a product; delete every social network; leave price empty. Issue #8. | Manual | Verified once for the main paths |
-| P3-2 | `scripts/clean-images.sh`: idempotent (second run changes nothing), handles `.PNG`, files with spaces, EXIF-rotated photos, a transparent PNG. Runs only on Linux CI (needs ImageMagick), so test it in a container or WSL. | Script test | Gap |
+| P3-2 | `scripts/clean-images.sh`: idempotent (second run changes nothing), handles `.PNG`, files with spaces, EXIF-rotated photos, a transparent PNG. Runs only on Linux CI (needs ImageMagick), so test it in a container or WSL. | Script test | Covered (`tests/clean-images.test.js`): a JPEG with injected GPS EXIF is stripped, big photos shrink to 1600 px, small ones are not enlarged, spaces and uppercase extensions work, and a second run changes nothing. Skips when ImageMagick is missing; runs in the Quality workflow |
 | P3-3 | Race between the "commit cleaned photos" step and a CMS save: a `git pull --rebase` conflict would fail the build. Simulate two near-simultaneous commits. | Manual | Gap |
 | P3-4 | Build output: `_site/` contains no tooling, hidden products or `.pages.yml`; `data/products.json` there is filtered. | Unit | Covered |
-| P3-5 | Node version drift: CI uses Node 22, this machine runs Node 26. Run `npm run check` on both. | CLI | Gap |
+| P3-5 | Node version drift: CI uses Node 22, this machine runs Node 26. Run `npm run check` on both. | CLI | Covered: the Quality workflow runs `npm run check` on Node 22 and 24 |
 | P3-6 | Domain move (issue #9): after switching to Cloudflare and a custom domain, every hardcoded URL (canonical, `og:*`, sitemap, robots) is updated and the old address redirects or is retired. | Manual checklist | Future |
 
 ## Proposed order of work

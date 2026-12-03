@@ -47,7 +47,8 @@ test("settings without socials render the contact section", async ({ page }) => 
   await expect(page.locator("#socialsNav a")).toHaveCount(0);
 });
 
-test("the site still loads on a slow connection", async ({ page, context }) => {
+test("the site still loads on a slow connection", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "network throttling uses the Chromium DevTools protocol");
   const client = await context.newCDPSession(page);
   await client.send("Network.enable");
   await client.send("Network.emulateNetworkConditions", {
