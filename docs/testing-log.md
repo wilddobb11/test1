@@ -92,6 +92,14 @@ A dated record of the testing done on the site: what was run, what it found, wha
 
 **Not covered, by design:** `js/dom.js` and the UI modules have no unit tests because they need a DOM; the e2e suite exercises them in real browsers instead.
 
+## 2026-12-03: post-merge verification of the live site
+
+**Method:** after merging PR #16, checked the Deploy run, the published files and ran the e2e suite against the real site (`BASE_URL=https://wilddobb11.github.io/wild-inscription/ npm run test:e2e:live`, Chromium desktop and iPhone 14 profile).
+
+**Result:** Deploy succeeded (build and deploy jobs, no Node 20 notices). The live site serves the new photo (108 KB), returns 404 for the removed PNG and ships the new CSS. 95 of 96 live tests passed; the one failure (invalid-JSON banner on the iPhone profile) hung once and then passed 3 of 3 repeats, so it is an intermittent WebKit-over-network hiccup, not a site bug.
+
+**Harness bug fixed:** the tests used `goto("/")`, which ignores the `/wild-inscription/` base path of GitHub Pages and made every live test fail. They now use relative URLs, and `playwright.config.js` accepts `BASE_URL`.
+
 ## How to reproduce
 
 ```bash
@@ -100,4 +108,5 @@ npm run check            # data, lint, format, types, unit tests (photo-cleanup 
 npx playwright install chromium firefox webkit   # first time only
 npm run test:e2e         # browser tests, desktop and mobile
 npm run test:lighthouse  # build, then Lighthouse CI budgets
+BASE_URL=https://wilddobb11.github.io/wild-inscription/ npm run test:e2e:live   # smoke test of the published site
 ```

@@ -1,7 +1,7 @@
 import { expect, readSettings, test } from "./fixtures.js";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator("#contactBox a").first()).toBeVisible();
 });
 
@@ -79,7 +79,7 @@ test("all static assets referenced by the page respond with 200", async ({ page,
   const local = [...new Set(sources)].filter((source) => source && !source.startsWith("http"));
   expect(local.length).toBeGreaterThan(5);
   for (const source of local) {
-    const response = await request.get(`/${source}`);
+    const response = await request.get(source);
     expect(response.status(), source).toBe(200);
   }
 });

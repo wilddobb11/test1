@@ -3,7 +3,7 @@ import { expect, problemsOf, readProducts, test } from "./fixtures.js";
 const visibleProducts = readProducts().filter((product) => product.visible !== false);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator("#grid .card").first()).toBeVisible();
 });
 
