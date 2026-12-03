@@ -30,12 +30,17 @@ function describeMeta(product) {
  */
 function buildCard(product, onAdd, onOpen) {
   const photoCount = product.images.length;
+  // WCAG 2.5.3: the accessible name must contain the visible badge text ("N fotos").
+  const thumbLabel =
+    photoCount > 1
+      ? `Ver fotos de ${product.name}, ${photoCount} fotos`
+      : `Ver fotos de ${product.name}`;
   const thumbnail = buildElement(
     "button",
     {
       class: "thumb",
       type: "button",
-      "aria-label": `Ver fotos de ${product.name}`,
+      "aria-label": thumbLabel,
       onclick: () => onOpen(product),
     },
     buildElement("img", { src: product.images[0], alt: product.name, loading: "lazy" }),

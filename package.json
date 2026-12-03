@@ -15,10 +15,13 @@
     "serve": "node scripts/serve.js",
     "build": "node scripts/build-site.js",
     "check": "npm run validate && npm run lint && npm run format:check && npm run typecheck && npm test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:lighthouse": "npm run build && lhci autorun"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",

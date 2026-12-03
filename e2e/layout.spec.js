@@ -41,25 +41,29 @@ test("primary tap targets are at least 44px on a phone", async ({ page }) => {
   expect(tooSmall).toEqual([]);
 });
 
-test("anchor navigation does not hide the section heading under the sticky nav", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.locator("#grid .card").first()).toBeVisible();
-  for (const [link, heading] of [
-    ["Galería", "#galeria h2"],
-    ["Contacto", "#contacto h2"],
-  ]) {
-    await page.locator(".nav nav").getByRole("link", { name: link }).click();
-    await page.waitForTimeout(600);
-    const { navBottom, headingTop } = await page.evaluate((selector) => {
-      const nav = document.querySelector(".nav")?.getBoundingClientRect();
-      const target = document.querySelector(selector)?.getBoundingClientRect();
-      return { navBottom: nav?.bottom ?? 0, headingTop: target?.top ?? 0 };
-    }, heading);
-    expect(headingTop, `${link} heading hidden under nav`).toBeGreaterThanOrEqual(navBottom);
-  }
-});
+for (const width of [320, 360, 390]) {
+  test(`anchor navigation keeps the section heading below the sticky nav at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("#grid .card").first()).toBeVisible();
+    for (const [link, heading] of [
+      ["Galería", "#galeria h2"],
+      ["Pedidos", "#pedido h2"],
+      ["Contacto", "#contacto h2"],
+    ]) {
+      await page.locator(".nav nav").getByRole("link", { name: link }).click();
+      await page.waitForTimeout(900);
+      const { navBottom, headingTop } = await page.evaluate((selector) => {
+        const nav = document.querySelector(".nav")?.getBoundingClientRect();
+        const target = document.querySelector(selector)?.getBoundingClientRect();
+        return { navBottom: nav?.bottom ?? 0, headingTop: target?.top ?? 0 };
+      }, heading);
+      expect(headingTop, `${link} heading hidden under nav`).toBeGreaterThanOrEqual(navBottom);
+    }
+  });
+}
 
 test("white text on accent buttons meets WCAG AA contrast (4.5:1)", async ({ page }) => {
   await page.goto("/");
@@ -85,4 +89,31 @@ test("white text on accent buttons meets WCAG AA contrast (4.5:1)", async ({ pag
     return (light + 0.05) / (dark + 0.05);
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test("cumulative layout shift stays under 0.1 while the data loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    /** @type {any} */ (window).layoutShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = /** @type {any} */ (entry);
+        if (!shift.hadRecentInput) {
+          /** @type {any} */ (window).layoutShift += shift.value;
+        }
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const client = await page.context().newCDPSession(page);
+  await client.send("Network.enable");
+  await client.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 200_000,
+    uploadThroughput: 100_000,
+  });
+  await page.goto("/");
+  await expect(page.locator("#grid .card").first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  const shift = await page.evaluate(() => /** @type {any} */ (window).layoutShift);
+  expect(shift).toBeLessThan(0.1);
 });
