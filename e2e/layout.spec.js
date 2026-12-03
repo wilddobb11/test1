@@ -91,7 +91,14 @@ test("white text on accent buttons meets WCAG AA contrast (4.5:1)", async ({ pag
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
 
-test("cumulative layout shift stays under 0.1 while the data loads", async ({ page }) => {
+test("cumulative layout shift stays under 0.1 while the data loads", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "layout-shift entries and network throttling are Chromium-only",
+  );
   await page.addInitScript(() => {
     /** @type {any} */ (window).layoutShift = 0;
     new PerformanceObserver((list) => {
