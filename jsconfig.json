@@ -11,5 +11,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["js", "scripts", "tests"]
+  "include": ["js", "scripts", "tests", "e2e", "playwright.config.js"]
 }

@@ -14,10 +14,12 @@
     "validate": "node scripts/validate-data.js",
     "serve": "node scripts/serve.js",
     "build": "node scripts/build-site.js",
-    "check": "npm run validate && npm run lint && npm run format:check && npm run typecheck && npm test"
+    "check": "npm run validate && npm run lint && npm run format:check && npm run typecheck && npm test",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
