@@ -9,7 +9,10 @@ const single = visibleProducts.find((product) => product.images.length === 1);
  * @param {string} name
  */
 function thumbnailOf(page, name) {
-  return page.getByRole("button", { name: `Ver fotos de ${name}`, exact: true });
+  return page
+    .locator("#grid .card")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) })
+    .locator(".thumb");
 }
 
 test.beforeEach(async ({ page }) => {

@@ -45,13 +45,13 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 | # | Test | Type | Status |
 |---|---|---|---|
 | P2-1 | Colour contrast: white text on the accent `#8b5cf6` is about 4.2:1, below the WCAG AA 4.5:1 for normal-size text (buttons `.btn`, active chips). Measure with a tool, then adjust the colour if confirmed. | E2E | **Confirmed (4.23:1) and fixed**: buttons, chips and the cart badge now use `--accent-strong` (5.7:1) |
-| P2-2 | Accessibility audit with axe: labels, roles, heading order, `aria-pressed` on chips, `role="alert"` messages, lightbox dialog semantics, keyboard-only purchase flow, screen reader pass. | axe + manual | Gap |
+| P2-2 | Accessibility audit with axe: labels, roles, heading order, `aria-pressed` on chips, `role="alert"` messages, lightbox dialog semantics, keyboard-only purchase flow, screen reader pass. | axe + manual | axe (WCAG 2.2 AA, three page states) and keyboard flow covered in `e2e/a11y.spec.js`; found and fixed one violation (thumbnail names lacked the visible "N fotos" text). Screen reader pass is still manual |
 | P2-3 | CSP is enforced: no console violations on load or interaction; confirm nothing is silently blocked (icons, fonts, images). | E2E (console capture) | Covered |
-| P2-4 | XSS regression: product names, notes and handles containing `<script>`, quotes and `javascript:` text render as plain text. Confirm `innerHTML` is never used (add an ESLint rule `no-restricted-properties`). | E2E + lint | Hostile names render as text (covered); the lint rule is still to do |
+| P2-4 | XSS regression: product names, notes and handles containing `<script>`, quotes and `javascript:` text render as plain text. Confirm `innerHTML` is never used (add an ESLint rule `no-restricted-properties`). | E2E + lint | Covered: hostile names render as text, and ESLint now bans `innerHTML`, `outerHTML`, `insertAdjacentHTML` and `eval` |
 | P2-5 | Contact rendering: bad or empty `settings.json` fields (empty socials, unknown network, long handle) do not break the page. | Unit/E2E | Covered in the validator; rendering is Gap |
-| P2-6 | Lighthouse (mobile): performance, accessibility, best practices, SEO. Targets: all at or above 90. | Lighthouse CI | Gap |
+| P2-6 | Lighthouse (mobile): performance, accessibility, best practices, SEO. Targets: all at or above 90. | Lighthouse CI | Covered (`lighthouserc.json`, `npm run test:lighthouse`, runs in the Quality workflow). Local scores: accessibility 100, best practices 100, SEO 100, performance 90 or more after the layout-shift fix |
 | P2-7 | SEO and sharing: canonical, `og:*` and Twitter tags resolve (the image must be a public 1200x630 file), `sitemap.xml` and `robots.txt` correct, `lang="es"`. | Manual + validator | Gap |
-| P2-8 | Dependencies and secrets: `npm audit` clean (it is today), no secrets in history, Dependabot or a scheduled audit. | CLI | Partly covered |
+| P2-8 | Dependencies and secrets: `npm audit` clean (it is today), no secrets in history, Dependabot or a scheduled audit. | CLI | `npm audit --audit-level=high` now runs on every pull request (Quality workflow); history scan and Dependabot still open |
 
 ## P3: maintainability and the editing flow
 
@@ -73,6 +73,10 @@ The audience is mostly on phones and in Colombia, so mobile comes first.
 5. Add a lint rule that bans `innerHTML` and run `npm audit` in CI.
 
 ## Findings so far
+
+- **Confirmed and fixed:** layout shift (CLS) was 0.90 on mobile against a 0.1 limit: the social icons were added after the data loaded, which made the nav grow 22 px and pushed the whole page down. Now 0.055, guarded by an e2e test.
+- **Confirmed and fixed:** gallery thumbnails with several photos had an accessible name that did not contain the visible "N fotos" badge (WCAG 2.5.3).
+- **Researched:** WhatsApp documents no limit for the `text` parameter of `wa.me` links. One third-party tool claims about 1,000 characters; this is unverified, and our worst case is 5.4k. Verify by hand on real phones.
 
 - **Confirmed and fixed:** white-on-purple contrast was 4.23:1 (needs 4.5:1).
 - **Confirmed and fixed:** tap targets below 44 px on phones (chips 36 px, cards' buttons 35 px, cart buttons 28 px, nav links 23 px).

@@ -86,3 +86,30 @@ test("white text on accent buttons meets WCAG AA contrast (4.5:1)", async ({ pag
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
+
+test("cumulative layout shift stays under 0.1 while the data loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    /** @type {any} */ (window).layoutShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = /** @type {any} */ (entry);
+        if (!shift.hadRecentInput) {
+          /** @type {any} */ (window).layoutShift += shift.value;
+        }
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  const client = await page.context().newCDPSession(page);
+  await client.send("Network.enable");
+  await client.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 200_000,
+    uploadThroughput: 100_000,
+  });
+  await page.goto("/");
+  await expect(page.locator("#grid .card").first()).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  const shift = await page.evaluate(() => /** @type {any} */ (window).layoutShift);
+  expect(shift).toBeLessThan(0.1);
+});

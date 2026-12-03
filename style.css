@@ -417,6 +417,12 @@ footer {
   .nav nav {
     gap: 0.7rem;
   }
+  /* Social icons are added after the data loads: give them their own row up front so the nav
+     does not grow and push the page down (layout shift). */
+  #socialsNav {
+    flex-basis: 100%;
+    min-height: 22px;
+  }
   /* Touch targets of at least 44px (WCAG 2.5.5 / Apple HIG). */
   .chip,
   .btn,

@@ -3,7 +3,14 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["_site/", "node_modules/", ".superpowers/", "test-results/", "playwright-report/"],
+    ignores: [
+      "_site/",
+      "node_modules/",
+      ".superpowers/",
+      "test-results/",
+      "playwright-report/",
+      ".lighthouseci/",
+    ],
   },
   js.configs.recommended,
   {
@@ -12,6 +19,15 @@ export default [
       "prefer-const": "error",
       "no-unused-expressions": "error",
       "id-length": ["error", { min: 2, exceptions: ["_", "i"] }],
+      // Security invariant (SECURITY.md): the DOM is built with buildElement() or textContent.
+      "no-restricted-properties": [
+        "error",
+        { property: "innerHTML", message: "Use buildElement() or textContent (see SECURITY.md)." },
+        { property: "outerHTML", message: "Use buildElement() or textContent (see SECURITY.md)." },
+        { property: "insertAdjacentHTML", message: "Use buildElement() (see SECURITY.md)." },
+      ],
+      "no-eval": "error",
+      "no-implied-eval": "error",
     },
   },
   {
