@@ -4,3 +4,5 @@ package-lock.json
 docs/superpowers/
 .superpowers/
 *.md
+test-results/
+playwright-report/

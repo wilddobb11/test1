@@ -5,6 +5,7 @@
   --text: #ece9f5;
   --muted: #9a94b3;
   --accent: #8b5cf6;
+  --accent-strong: #7c3aed; /* white text on this is 5.7:1; on --accent only 4.2:1 */
   --accent2: #c4b5fd;
   --border: #2e2947;
   --radius: 14px;
@@ -81,7 +82,7 @@ h1 span {
   color: var(--text);
 }
 #cartCount {
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   border-radius: 999px;
   padding: 0 0.45rem;
@@ -120,9 +121,9 @@ h1 span {
 .btn {
   display: inline-block;
   padding: 0.7rem 1.4rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-strong);
   border-radius: 10px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   font: inherit;
   font-weight: 600;
@@ -173,8 +174,8 @@ section {
   cursor: pointer;
 }
 .chip[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
   color: #fff;
 }
 
@@ -415,6 +416,21 @@ footer {
   }
   .nav nav {
     gap: 0.7rem;
+  }
+  /* Touch targets of at least 44px (WCAG 2.5.5 / Apple HIG). */
+  .chip,
+  .btn,
+  #cartList button,
+  .nav nav a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .chip,
+  .btn,
+  .nav nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
